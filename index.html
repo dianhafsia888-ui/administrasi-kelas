@@ -16,8 +16,9 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
-html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:14px}
+body{overflow-x:hidden}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:1rem;line-height:1.35;overflow-wrap:anywhere}
 button,input,select,textarea{font:inherit;color:inherit}
 svg.i{width:1.1em;height:1.1em;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:-.15em}
 .hide{display:none!important}
@@ -45,8 +46,9 @@ header.top{background:linear-gradient(135deg,#1e3a8a,#1d4ed8);color:#fff;padding
 .btn-out{background:#c62633;border:1px solid #f87171;color:#fff;font-weight:700;border-radius:14px;padding:9px 16px;display:flex;gap:8px;align-items:center;cursor:pointer;font-size:.9rem}
 
 /* tabs */
-nav.tabs{position:sticky;top:0;z-index:20;background:#fff;box-shadow:0 2px 6px rgba(15,23,42,.1);padding:6px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
-nav.tabs button{border:1px solid transparent;background:#f8fafc;border-radius:14px;padding:7px 1px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-weight:700;font-size:.66rem;color:#475569;cursor:pointer;min-height:54px;line-height:1.1;text-align:center;min-width:0}
+nav.tabs{position:sticky;top:0;z-index:20;background:#fff;box-shadow:0 2px 6px rgba(15,23,42,.1);padding:6px;display:flex;gap:5px;overflow-x:auto;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs button{border:1px solid transparent;background:#f8fafc;border-radius:14px;padding:7px 1px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-weight:700;font-size:.66rem;color:#475569;cursor:pointer;min-height:54px;line-height:1.1;text-align:center;flex:1 0 auto;min-width:68px;padding-left:8px;padding-right:8px}
 nav.tabs button svg{width:20px;height:20px}
 nav.tabs button.on{background:#eff6ff;color:var(--pri);border-color:#bfdbfe;box-shadow:inset 0 -3px 0 var(--pri)}
 
@@ -73,8 +75,8 @@ textarea.f{min-height:150px;resize:vertical}
 .btn.sm{width:auto;padding:8px 12px;margin:0;font-size:.82rem;border-radius:12px}
 .btn:active{transform:scale(.98)}
 
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
-.stats.s4{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px;margin-bottom:12px}
+.stats.s4{grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:6px}
 .stat{border-radius:16px;border:1.5px solid;padding:10px 2px;text-align:center}
 .stat b{display:block;font-size:1.5rem;line-height:1.1}
 .stat span{font-weight:700;font-size:.74rem;display:block;line-height:1.15}
@@ -109,7 +111,7 @@ textarea.f{min-height:150px;resize:vertical}
 .arow .t .nm{font-weight:800;font-size:1rem;flex:1;min-width:0}
 .jk{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.8rem;flex:none}
 .jk.L{background:var(--infobg);color:#075985}.jk.P{background:#fce7f3;color:#9d174d}
-.opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:6px}
 .opts button{border:1.5px solid var(--line);background:#f8fafc;border-radius:12px;padding:11px 1px;font-weight:700;font-size:.76rem;cursor:pointer;white-space:nowrap}
 .opts button.on.H{background:#059669;border-color:#059669;color:#fff}
 .opts button.on.S{background:#f59e0b;border-color:#f59e0b;color:#fff}
@@ -123,12 +125,14 @@ textarea.f{min-height:150px;resize:vertical}
 .tbl td.p{color:var(--pri);font-weight:800}
 .scroll{overflow-x:auto}
 
-.nrow{background:#fff;border-radius:18px;padding:12px;margin-bottom:10px;box-shadow:0 2px 10px rgba(15,23,42,.06);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.nrow{background:#fff;border-radius:18px;padding:12px;margin-bottom:10px;box-shadow:0 2px 10px rgba(15,23,42,.06)}
+.nrow .nh{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.nrow .ni{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .nrow .no{min-width:34px;height:34px;font-size:.9rem}
-.nrow .nm{font-weight:800;font-size:1rem;flex:1 1 calc(100% - 50px);min-width:0}
-.nrow input{flex:1 1 90px;min-width:0;width:auto;text-align:center;font-weight:800;font-size:1.2rem;border:1.5px solid var(--line);border-radius:13px;background:#f8fafc;padding:9px 4px;outline:none}
+.nrow .nm{font-weight:800;font-size:1rem;flex:1;min-width:0}
+.nrow input{min-width:0;width:100%;text-align:center;font-weight:800;font-size:1.2rem;border:1.5px solid var(--line);border-radius:13px;background:#f8fafc;padding:9px 4px;outline:none}
 .nrow input:focus{border-color:var(--pri);background:#fff}
-.badge{border-radius:12px;padding:10px 8px;font-weight:800;border:1.5px solid;flex:1 1 90px;text-align:center;font-size:.85rem}
+.badge{border-radius:12px;padding:10px 6px;font-weight:800;border:1.5px solid;text-align:center;font-size:.85rem;display:flex;align-items:center;justify-content:center;min-width:0}
 .badge.t{background:var(--okbg);border-color:#a7f3d0;color:#065f46}
 .badge.b{background:var(--badbg);border-color:#fecdd3;color:#9f1239}
 .badge.k{background:#f1f5f9;border-color:#e2e8f0;color:#64748b}
@@ -144,7 +148,7 @@ hr.sep{border:0;border-top:1px solid #eef2f7;margin:16px 0}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#0f172a;color:#fff;padding:13px 22px;border-radius:999px;z-index:99;font-weight:600;max-width:90vw;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.3)}
 
 /* report */
-.rpt{border:1.5px solid var(--line);border-radius:18px;background:#fff;padding:14px;margin-bottom:16px;color:#000}
+.rpt{overflow-x:auto;border:1.5px solid var(--line);border-radius:18px;background:#fff;padding:14px;margin-bottom:16px;color:#000}
 .kop{text-align:center}
 .kop .k1{font-weight:800;letter-spacing:.03em;font-size:.82rem;color:#334155}
 .kop .k2{font-weight:900;font-size:1.25rem;margin:4px 0}
@@ -161,12 +165,12 @@ hr.sep{border:0;border-top:1px solid #eef2f7;margin:16px 0}
 .sign b{text-decoration:underline}
 
 @media print{
-  html{font-size:16px}
+  html{font-size:16px!important}
   @page{size:A4 portrait;margin:14mm}
   body{background:#fff}
   body *{visibility:hidden}
   #printArea,#printArea *{visibility:visible}
-  #printArea{position:absolute;left:0;top:0;width:100%;border:0;border-radius:0;padding:0;margin:0}
+  #printArea{overflow:visible!important;position:absolute;left:0;top:0;width:100%;border:0;border-radius:0;padding:0;margin:0}
   .rpt .tbl{font-size:10.5pt}
   .rpt h4{page-break-after:avoid}
   .rpt table{page-break-inside:auto}
@@ -494,7 +498,7 @@ function drawAbs(){
   const c=absCounts();
   $('#aStat').innerHTML=`<div class="stat c-green"><b>${c.H}</b><span>Hadir (H)</span></div><div class="stat c-yel"><b>${c.S}</b><span>Sakit (S)</span></div><div class="stat c-sky"><b>${c.I}</b><span>Izin (I)</span></div><div class="stat c-red"><b>${c.A}</b><span>Alpha (A)</span></div>`;
   $('#aList').innerHTML=S.students.length?S.students.map((s,i)=>`<div class="arow"><div class="t"><div class="no" style="min-width:44px;height:44px;font-size:1rem">${i+1}</div><div class="nm">${esc(s.nama)}</div><div class="jk ${s.jk}">${s.jk}</div></div>
-    <div class="opts">${[['H','Hadir (H)'],['S','Sakit (S)'],['I','Izin (I)'],['A','Alpha (A)']].map(([k,l])=>`<button data-a="${s.id}|${k}" class="${k}${absDraft[s.id]===k?' on':''}">${l}</button>`).join('')}</div></div>`).join(''):`<div class="card empty">Belum ada data siswa. Tambahkan di tab Data Kelas.</div>`;
+    <div class="opts">${[['H','Hadir'],['S','Sakit'],['I','Izin'],['A','Alpha']].map(([k,l])=>`<button data-a="${s.id}|${k}" class="${k}${absDraft[s.id]===k?' on':''}">${l}</button>`).join('')}</div></div>`).join(''):`<div class="card empty">Belum ada data siswa. Tambahkan di tab Data Kelas.</div>`;
   $$('[data-a]').forEach(b=>b.onclick=()=>{const [id,k]=b.dataset.a.split('|');absDraft[id]=k;drawAbs()});
   const rk=recapAbs(absBln,absThn);
   $('#aRekap').innerHTML=`<table class="tbl"><thead><tr><th>No</th><th>Nama Lengkap Siswa</th><th>H</th><th>S</th><th>I</th><th>A</th><th>%</th></tr></thead><tbody>${
@@ -553,9 +557,8 @@ function drawNilai(){
   const mp=nilaiMap(nMapel,nJenis);
   $('#nList').innerHTML=S.students.length?S.students.map((s,i)=>{
     const v=mp[s.id];
-    return `<div class="nrow"><div class="no">${i+1}</div><div class="nm">${esc(s.nama)}</div>
-    <input type="number" inputmode="decimal" min="0" max="100" data-n="${s.id}" value="${v==null?'':v}" placeholder="–">
-    <div class="badge" id="bd-${s.id}"></div></div>`}).join(''):`<div class="card empty">Belum ada data siswa.</div>`;
+    return `<div class="nrow"><div class="nh"><div class="no">${i+1}</div><div class="nm">${esc(s.nama)}</div></div>
+    <div class="ni"><input type="number" inputmode="decimal" min="0" max="100" data-n="${s.id}" value="${v==null?'':v}" placeholder="–"><div class="badge" id="bd-${s.id}"></div></div></div>`}).join(''):`<div class="card empty">Belum ada data siswa.</div>`;
   $$('[data-n]').forEach(inp=>inp.oninput=()=>{
     const raw=inp.value.trim();
     S.nilai[nMapel]=S.nilai[nMapel]||{};S.nilai[nMapel][nJenis]=S.nilai[nMapel][nJenis]||{};
@@ -707,7 +710,14 @@ function rSet(){
     <div class="pw"><input class="f" id="aNew2" type="password" placeholder="Ulangi password baru"><button type="button" data-eye="aNew2">${ico('eye',24)}</button></div>
     <button class="btn pri" id="aSv" style="margin-top:18px">Simpan Akun Login</button>
     <button class="btn red" id="aRs">Reset ke Default (${DEF_AUTH.u} / ${DEF_AUTH.p})</button>
+  </div>
+  <div class="card">
+    <h3>${ico('gear',22)} 3. Ukuran Tampilan</h3>
+    <div class="desc">Kecilkan atau besarkan tulisan aplikasi jika tampilan terasa terlalu besar/kecil di HP Anda</div><hr class="sep">
+    <label class="l" style="margin-top:0">Ukuran Tulisan</label>
+    <select class="f" id="zmSel">${[[0.7,'Sangat Kecil (70%)'],[0.8,'Kecil (80%)'],[0.9,'Agak Kecil (90%)'],[1,'Normal (100%)'],[1.1,'Agak Besar (110%)'],[1.25,'Besar (125%)']].map(([v,l])=>`<option value="${v}"${v===getZoom()?' selected':''}>${l}</option>`).join('')}</select>
   </div>`;
+  $('#zmSel').onchange=e=>{setZoom(+e.target.value);toast('Ukuran tampilan diubah')};
   $('#sSave').onclick=()=>{
     const g=id=>$('#'+id).value.trim();
     if(!g('sSek')){toast('Nama sekolah wajib diisi');return}
@@ -969,6 +979,25 @@ function importModal(){
   };
 }
 
+/* ============ UKURAN TAMPILAN ============ */
+let autoBase=14;
+function detectScale(){
+  try{
+    const c=document.createElement('canvas').getContext('2d');c.font='100px sans-serif';
+    const w1=c.measureText('MMMMMMMMMM').width;
+    const sp=document.createElement('span');
+    sp.style.cssText='position:absolute;left:-9999px;top:0;visibility:hidden;white-space:nowrap;font:100px sans-serif';
+    sp.textContent='MMMMMMMMMM';document.body.appendChild(sp);
+    const w2=sp.getBoundingClientRect().width;sp.remove();
+    const f=w2/w1;if(f>1.08&&f<3)return f;
+  }catch(e){}
+  return 1;
+}
+function getZoom(){try{const z=parseFloat(localStorage.getItem('admKelasZoom'));if(z>=0.5&&z<=1.5)return z}catch(e){}return 1}
+function setZoom(z){try{localStorage.setItem('admKelasZoom',String(z))}catch(e){}applyScale()}
+function applyScale(){document.documentElement.style.fontSize=(autoBase*getZoom())+'px'}
+function initScale(){autoBase=14/detectScale();applyScale()}
+
 /* ============ INIT ============ */
 function wire(){
   $('#logoL').innerHTML=ico('cap',42);$('#logoA').innerHTML=ico('cap',30);
@@ -991,7 +1020,7 @@ function wire(){
   $('#btnOut').onclick=()=>{try{localStorage.removeItem(SES)}catch(_){}showLogin()};
 }
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').catch(()=>{})}
-load();wire();
+load();wire();initScale();
 let logged=false;try{logged=localStorage.getItem(SES)==='1'}catch(_){}
 logged?showApp():showLogin();
 </script>

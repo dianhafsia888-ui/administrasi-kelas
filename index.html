@@ -36,18 +36,19 @@ svg.i{width:1.1em;height:1.1em;stroke:currentColor;fill:none;stroke-width:2;stro
 .err{color:var(--bad);font-size:.9rem;margin-top:10px;min-height:1.2em}
 
 /* header */
-header.top{background:linear-gradient(135deg,#1e3a8a,#1d4ed8);color:#fff;padding:16px 14px 14px;padding-top:max(16px,env(safe-area-inset-top))}
-.top .row{display:flex;align-items:center;gap:12px}
-.top .ic{width:46px;height:46px;border-radius:16px;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;flex:none}
+header.top{background:linear-gradient(135deg,#1e3a8a,#1d4ed8);color:#fff;padding:12px 12px 12px;padding-top:max(12px,env(safe-area-inset-top))}
+.top .row{display:flex;align-items:center;gap:10px}
+.top .ic{cursor:pointer;width:42px;height:42px;border-radius:16px;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;flex:none}
 .top .ic svg{width:26px;height:26px}
 .top h2{margin:0;font-size:1.25rem}
 .top .sb{opacity:.92;font-size:.85rem}
 .top .bar{border-top:1px solid rgba(255,255,255,.2);margin-top:12px;padding-top:12px;display:flex;justify-content:flex-end}
-.btn-out{background:#c62633;border:1px solid #f87171;color:#fff;font-weight:700;border-radius:14px;padding:9px 16px;display:flex;gap:8px;align-items:center;cursor:pointer;font-size:.9rem}
+.btn-out{align-self:flex-start;background:rgba(220,38,38,.92);border:1px solid rgba(255,255,255,.35);color:#fff;font-weight:700;border-radius:10px;padding:5px 9px;display:flex;gap:5px;align-items:center;cursor:pointer;font-size:.68rem;flex:none}
 
 /* tabs */
-nav.tabs{position:sticky;top:0;z-index:20;background:#fff;box-shadow:0 2px 6px rgba(15,23,42,.1);padding:6px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-nav.tabs button{--tc:#2563eb;border:1.5px solid color-mix(in srgb,var(--tc) 35%,#fff);background:color-mix(in srgb,var(--tc) 9%,#fff);border-radius:14px;padding:6px 3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:700;font-size:.7rem;color:var(--tc);cursor:pointer;min-height:48px;line-height:1.1;text-align:center;min-width:0}
+nav.tabs{position:sticky;top:0;z-index:20;background:#fff;box-shadow:0 2px 6px rgba(15,23,42,.1);padding:6px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+nav.tabs button[data-tab=home]{grid-column:span 2}
+nav.tabs button{--tc:#2563eb;border:1.5px solid color-mix(in srgb,var(--tc) 35%,#fff);background:color-mix(in srgb,var(--tc) 9%,#fff);border-radius:14px;padding:6px 3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:700;font-size:.63rem;color:var(--tc);cursor:pointer;min-height:48px;line-height:1.1;text-align:center;min-width:0;overflow-wrap:normal;word-break:normal;padding-left:1px;padding-right:1px}
 nav.tabs button svg{width:19px;height:19px}
 nav.tabs button.on{background:var(--tc);color:#fff;border-color:var(--tc);box-shadow:0 3px 8px color-mix(in srgb,var(--tc) 40%,transparent)}
 
@@ -136,6 +137,61 @@ textarea.f{min-height:150px;resize:vertical}
 .badge.b{background:var(--badbg);border-color:#fecdd3;color:#9f1239}
 .badge.k{background:#f1f5f9;border-color:#e2e8f0;color:#64748b}
 
+/* beranda */
+.hero{background:#fff;border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:0 2px 10px rgba(15,23,42,.06);border-left:5px solid #0284c7}
+.hero .gr{font-size:.82rem;color:var(--mut);font-weight:600}
+.hero h3{margin:2px 0 4px;font-size:1.25rem}
+.hero .tg{color:var(--pri);font-weight:700;font-size:.85rem}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{background:#f1f5f9;border:1px solid #e2e8f0;border-radius:999px;padding:3px 10px;font-size:.74rem;font-weight:700;color:#334155}
+.qa{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.qa button{border:1.5px solid;border-radius:14px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:700;font-size:.72rem;cursor:pointer;background:#fff;line-height:1.15;text-align:center}
+.qa button svg{width:22px;height:22px}
+.kpi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.kp{background:#fff;border-radius:16px;padding:12px;box-shadow:0 2px 10px rgba(15,23,42,.06);display:flex;gap:10px;align-items:center;min-width:0}
+.kp .ki{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none;color:#fff}
+.kp .ki svg{width:20px;height:20px}
+.kp b{display:block;font-size:1.35rem;line-height:1.1}
+.kp span{display:block;font-size:.72rem;color:var(--mut);font-weight:600}
+.kp small{display:block;font-size:.68rem;color:#64748b}
+.hc{background:#fff;border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 2px 10px rgba(15,23,42,.06)}
+.hc h4{margin:0 0 2px;font-size:1rem}
+.hc .sd{color:var(--mut);font-size:.78rem;margin-bottom:10px}
+.dn{display:flex;align-items:center;gap:14px}
+.donut{width:104px;height:104px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center}
+.donut div{width:74px;height:74px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:1.25rem;line-height:1}
+.donut small{font-size:.6rem;color:var(--mut);font-weight:600;margin-top:2px}
+.lg{flex:1;min-width:0;display:grid;gap:5px;font-size:.8rem}
+.lg div{display:flex;align-items:center;gap:7px}
+.lg i{width:10px;height:10px;border-radius:3px;flex:none}
+.lg b{margin-left:auto}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal .dh{text-align:center;font-size:.66rem;font-weight:700;color:var(--mut);padding:2px 0}
+.cal .dh.wk{color:#dc2626}
+.cd{border:1px solid #e2e8f0;background:#f8fafc;border-radius:9px;min-height:40px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:.78rem;font-weight:700;cursor:pointer;padding:2px 0}
+.cd.e{border:0;background:none;cursor:default}
+.cd.wk{color:#dc2626}
+.cd.td{border:2px solid #0284c7;background:#e0f2fe}
+.cd .dots{display:flex;gap:3px;height:6px}
+.dg,.dp{width:6px;height:6px;border-radius:50%;display:block}
+.dg{background:#059669}.dp{background:#7c3aed}
+.cm{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.cm button{border:1.5px solid var(--line);background:#fff;border-radius:10px;width:34px;height:30px;cursor:pointer;font-weight:800}
+.cm b{font-size:.92rem}
+.lgd{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;font-size:.74rem;color:#475569}
+.lgd span{display:flex;align-items:center;gap:5px}
+.br{margin:8px 0}
+.br .t{display:flex;justify-content:space-between;gap:8px;font-size:.8rem;font-weight:700;margin-bottom:3px}
+.br .t span:last-child{color:var(--pri)}
+.br .tr{height:10px;border-radius:999px;background:#e2e8f0;overflow:hidden}
+.br .tr i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#2563eb,#38bdf8)}
+.br small{color:var(--mut);font-size:.68rem}
+.pr{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #eef2f7;font-size:.84rem}
+.pr:first-of-type{border-top:0}
+.pr b{flex:1;min-width:0}
+.pill{border-radius:999px;padding:2px 9px;font-size:.72rem;font-weight:800;flex:none}
+.pill.r{background:var(--badbg);color:#9f1239}.pill.y{background:var(--warnbg);color:#92400e}.pill.g{background:var(--okbg);color:#065f46}
+.ft{text-align:center;color:#94a3b8;font-size:.72rem;margin:16px 0 4px}
 /* catatan */
 .cat{background:#fff;border-radius:18px;padding:12px;margin-bottom:10px;box-shadow:0 2px 10px rgba(15,23,42,.06);display:flex;gap:10px;align-items:flex-start}
 .cat .inf{flex:1;min-width:0}
@@ -220,10 +276,10 @@ hr.sep{border:0;border-top:1px solid #eef2f7;margin:16px 0}
 <div id="app" class="hide">
   <header class="top">
     <div class="row">
-      <div class="ic" id="logoA"></div>
-      <div><h2>Administrasi Kelas</h2><div class="sb" id="hdrSub"></div></div>
+      <div class="ic" id="logoA" role="button" aria-label="Beranda"></div>
+      <div style="flex:1;min-width:0"><h2>Administrasi Kelas</h2><div class="sb" id="hdrSub"></div></div>
+      <button class="btn-out" id="btnOut"><span id="outI"></span> Keluar</button>
     </div>
-    <div class="bar"><button class="btn-out" id="btnOut"><span id="outI"></span> Keluar</button></div>
   </header>
   <nav class="tabs" id="tabs"></nav>
   <main id="main"></main>
@@ -255,6 +311,7 @@ const IC={
 cam:'<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
  note:'<path d="M4 4h12a2 2 0 0 1 2 2v14H6a2 2 0 0 1-2-2z"/><path d="M8 8h6M8 12h6M18 8h2M18 12h2"/>',
  share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
+ home:'<path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
  dl:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/>'
 };
 const ico=(n,sz)=>`<svg class="i" viewBox="0 0 24 24"${sz?` style="width:${sz}px;height:${sz}px"`:''}>${IC[n]}</svg>`;
@@ -325,14 +382,14 @@ function load(){
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Gagal menyimpan: penyimpanan perangkat penuh/diblokir')}}
 
 /* ============ UI STATE ============ */
-let tab='data', q='';
+let tab='home', q='';
 const now=new Date();
 let absDate=isoDate(now), absDraft={};
 let absBln=now.getMonth(), absThn=now.getFullYear();
 let nMapel='Matematika', nJenis='PH1';
 let rLap='all', rBln=now.getMonth(), rThn=now.getFullYear(), rMapel='Matematika', rJenis='all';
 
-const TABS=[['data','users','Data Kelas','#2563eb'],['absen','cal','Absensi','#059669'],['nilai','doc','Daftar Nilai','#ea580c'],['cat','note','Catatan','#7c3aed'],['rekap','print','Rekap & Print','#db2777'],['set','gear','Pengaturan','#475569']];
+const TABS=[['home','home','Beranda','#0284c7'],['data','users','Data Kelas','#2563eb'],['absen','cal','Absensi','#059669'],['nilai','doc','Daftar Nilai','#ea580c'],['cat','note','Catatan','#7c3aed'],['rekap','print','Rekap & Print','#db2777'],['set','gear','Pengaturan','#475569']];
 
 /* ============ AUTH / SHELL ============ */
 function showLogin(){
@@ -353,7 +410,92 @@ function go(t){tab=t;renderTabs();render();window.scrollTo(0,0)}
 /* ============ RENDER ROUTER ============ */
 function render(){
   $('#hdrSub').textContent=`${S.set.sekolah} • Kelas ${S.set.kelas}`;
-  ({data:rData,absen:rAbsen,nilai:rNilai,cat:rCat,rekap:rRekap,set:rSet})[tab]();
+  ({home:rHome,data:rData,absen:rAbsen,nilai:rNilai,cat:rCat,rekap:rRekap,set:rSet})[tab]();
+}
+
+
+/* ============ BERANDA ============ */
+const APP_VER='2.0';
+let hBln=now.getMonth(),hThn=now.getFullYear();
+function sapa(){const j=new Date().getHours();return j<4?'Selamat malam':j<11?'Selamat pagi':j<15?'Selamat siang':j<18?'Selamat sore':'Selamat malam'}
+function nilaiStat(){
+  const ids=new Set(S.students.map(s=>s.id));const rows=[];let tot=0,cnt=0,tun=0;
+  S.mapel.forEach(m=>{
+    let sum=0,n=0,t=0;const nm=S.nilai[m]||{};
+    for(const j in nm){const kk=getKktp(m,j);for(const sid in nm[j]){if(!ids.has(sid))continue;const v=nm[j][sid];if(v==null)continue;sum+=v;n++;if(v>=kk)t++}}
+    if(n){rows.push({m,avg:sum/n,n,tun:t/n});tot+=sum;cnt+=n;tun+=t}
+  });
+  return {rows,avg:cnt?tot/cnt:null,tun:cnt?tun/cnt:null,n:cnt};
+}
+function calHtml(){
+  const y=hThn,m=hBln,days=new Date(y,m+1,0).getDate(),off=(new Date(y,m,1).getDay()+6)%7,todayIso=isoDate(new Date());
+  let nA=0,nC=0,cells='';
+  ['Sen','Sel','Rab','Kam','Jum','Sab','Min'].forEach((n,i)=>cells+=`<div class="dh${i>=5?' wk':''}">${n}</div>`);
+  for(let i=0;i<off;i++)cells+='<div class="cd e"></div>';
+  for(let d=1;d<=days;d++){
+    const iso=`${y}-${pad(m+1)}-${pad(d)}`;
+    const ab=S.absensi[iso]&&Object.keys(S.absensi[iso]).length>0,ct=(S.catatan||[]).some(x=>x.tgl===iso);
+    if(ab)nA++;if(ct)nC++;
+    cells+=`<button class="cd${iso===todayIso?' td':''}${((off+d-1)%7)>=5?' wk':''}" data-d="${iso}"><span>${d}</span><i class="dots">${ab?'<b class="dg"></b>':''}${ct?'<b class="dp"></b>':''}</i></button>`;
+  }
+  return {html:cells,nA,nC};
+}
+function rHome(){
+  const c=S.set,d=new Date(),today=isoDate(d),n=S.students.length;
+  const L=S.students.filter(s=>s.jk==='L').length,P=n-L;
+  const rec=S.absensi[today]||{};const ab={H:0,S:0,I:0,A:0};
+  S.students.forEach(s=>{const v=rec[s.id];if(v)ab[v]++});
+  const aT=ab.H+ab.S+ab.I+ab.A,hp=aT?Math.round(ab.H/aT*100):null;
+  const ns=nilaiStat();
+  const bi=`${d.getFullYear()}-${pad(d.getMonth()+1)}`;
+  const catB=(S.catatan||[]).filter(x=>x.tgl.startsWith(bi)).length;
+  const foto=(S.catatan||[]).reduce((a,x)=>a+(x.fotos?x.fotos.length:0),0);
+  const rk=recapAbs(d.getMonth(),d.getFullYear());
+  const sH=rk.reduce((a,r)=>a+r.H,0),sT=rk.reduce((a,r)=>a+r.total,0),pctB=sT?Math.round(sH/sT*100):null;
+  const att=rk.filter(r=>r.total>0&&r.pct<90).sort((a,b)=>a.pct-b.pct).slice(0,4);
+  const cal=calHtml();
+  const seg=aT?(()=>{let a=ab.H/aT*100,b=a+ab.S/aT*100,cc=b+ab.I/aT*100;return `conic-gradient(#059669 0 ${a}%,#f59e0b ${a}% ${b}%,#0ea5e9 ${b}% ${cc}%,#e11d48 ${cc}% 100%)`})():'conic-gradient(#e2e8f0 0 100%)';
+  const kp=(col,ic,val,lab,sub)=>`<div class="kp"><div class="ki" style="background:${col}">${ico(ic)}</div><div style="min-width:0"><b>${val}</b><span>${lab}</span>${sub?`<small>${sub}</small>`:''}</div></div>`;
+  const recent=(S.catatan||[]).slice().sort((a,b)=>b.tgl.localeCompare(a.tgl)||b.id.localeCompare(a.id)).slice(0,3);
+  $('#main').innerHTML=`
+  <div class="hero"><div class="gr">${sapa()},</div><h3>${esc(c.wali||'Bapak/Ibu Guru')}</h3>
+    <div class="tg">${HARI[d.getDay()]}, ${tglPanjang(d)}</div>
+    <div class="chips"><span class="chip">${esc(c.sekolah.split(/\s+Kec\./i)[0])}</span><span class="chip">Kelas ${esc(c.kelas)}</span><span class="chip">Semester ${esc(c.semester)}</span><span class="chip">TA ${esc(c.tahun)}</span></div></div>
+  <div class="qa">
+    <button data-qa="abs" style="color:#059669;border-color:#a7f3d0">${ico('cal')}Absensi Hari Ini</button>
+    <button data-qa="nil" style="color:#ea580c;border-color:#fed7aa">${ico('doc')}Input Nilai</button>
+    <button data-qa="cat" style="color:#7c3aed;border-color:#ddd6fe">${ico('note')}Catat Kegiatan</button>
+  </div>
+  <div class="kpi">
+    ${kp('#2563eb','users',n,'Total Siswa',`${L} L • ${P} P`)}
+    ${kp('#059669','cal',hp==null?'–':hp+'%','Hadir Hari Ini',aT?`${ab.H} dari ${aT} siswa`:'Belum diabsen')}
+    ${kp('#ea580c','doc',ns.avg==null?'–':(Math.round(ns.avg*10)/10),'Rata-rata Nilai',ns.tun==null?'Belum ada nilai':`${Math.round(ns.tun*100)}% tuntas`)}
+    ${kp('#7c3aed','note',catB,'Catatan Bulan Ini',`${foto} foto dokumentasi`)}
+  </div>
+  <div class="hc"><h4>Kehadiran Hari Ini</h4><div class="sd">${aT?tglHari(today):'Absensi hari ini belum diisi'}</div>
+    <div class="dn"><div class="donut" style="background:${seg}"><div>${hp==null?'–':hp+'%'}<small>hadir</small></div></div>
+    <div class="lg"><div><i style="background:#059669"></i>Hadir<b>${ab.H}</b></div><div><i style="background:#f59e0b"></i>Sakit<b>${ab.S}</b></div><div><i style="background:#0ea5e9"></i>Izin<b>${ab.I}</b></div><div><i style="background:#e11d48"></i>Alpha<b>${ab.A}</b></div></div></div>
+    <div class="sd" style="margin:10px 0 0">Kehadiran ${BULAN[d.getMonth()]}: <b style="color:var(--ink)">${pctB==null?'belum ada data':pctB+'%'}</b></div></div>
+  <div class="hc"><h4>Matriks Aktivitas</h4><div class="sd">Ketuk tanggal untuk membuka absensi hari itu</div>
+    <div class="cm"><button id="cPrev" aria-label="Bulan sebelumnya">‹</button><b>${BULAN[hBln]} ${hThn}</b><button id="cNext" aria-label="Bulan berikutnya">›</button></div>
+    <div class="cal">${cal.html}</div>
+    <div class="lgd"><span><b class="dg"></b>Absensi terisi (${cal.nA} hari)</span><span><b class="dp"></b>Ada catatan kelas (${cal.nC} hari)</span></div></div>
+  <div class="hc"><h4>Rata-rata Nilai per Mata Pelajaran</h4><div class="sd">Dari semua jenis penilaian yang sudah diisi</div>
+    ${ns.rows.length?ns.rows.sort((a,b)=>b.avg-a.avg).map(r=>`<div class="br"><div class="t"><span>${esc(r.m)}</span><span>${Math.round(r.avg*10)/10}</span></div><div class="tr"><i style="width:${Math.min(100,r.avg)}%"></i></div><small>${r.n} nilai • ${Math.round(r.tun*100)}% tuntas</small></div>`).join(''):'<div class="sd">Belum ada nilai. Isi di menu Daftar Nilai.</div>'}</div>
+  <div class="hc"><h4>Perlu Perhatian</h4><div class="sd">Kehadiran di bawah 90% pada ${BULAN[d.getMonth()]}</div>
+    ${att.length?att.map(r=>`<div class="pr"><b>${esc(r.nama)}</b><span class="pill ${r.pct<75?'r':'y'}">${r.pct}%</span><span style="color:var(--mut);font-size:.72rem">S${r.S} I${r.I} A${r.A}</span></div>`).join(''):`<div class="pr"><span class="pill g">Baik</span><b>${sT?'Semua siswa kehadirannya baik':'Belum ada data absensi bulan ini'}</b></div>`}</div>
+  <div class="hc"><h4>Catatan Terbaru</h4><div class="sd">Kegiatan kelas terakhir</div>
+    ${recent.length?recent.map(x=>`<div class="pr"><div style="flex:1;min-width:0"><b style="display:block">${esc(x.jenis)}</b><span style="color:var(--mut);font-size:.74rem">${esc(tglHari(x.tgl))}${x.mapel?' • '+esc(x.mapel):''}</span></div>${(x.fotos&&x.fotos.length)?`<span class="pill g">${x.fotos.length} foto</span>`:''}</div>`).join(''):'<div class="sd">Belum ada catatan kelas.</div>'}</div>
+  <div class="ft">Administrasi Kelas • versi ${APP_VER}<br>Data tersimpan aman di perangkat ini</div>`;
+  $$('[data-qa]').forEach(b=>b.onclick=()=>{
+    const k=b.dataset.qa;
+    if(k==='abs'){absDate=today;absBln=d.getMonth();absThn=d.getFullYear();absDraft={};go('absen')}
+    else if(k==='nil')go('nilai');
+    else{go('cat');setTimeout(()=>catModal(),60)}
+  });
+  $$('.cd[data-d]').forEach(b=>b.onclick=()=>{const iso=b.dataset.d,dd=parseISO(iso);absDate=iso;absBln=dd.getMonth();absThn=dd.getFullYear();absDraft={};go('absen')});
+  $('#cPrev').onclick=()=>{hBln--;if(hBln<0){hBln=11;hThn--}rHome()};
+  $('#cNext').onclick=()=>{hBln++;if(hBln>11){hBln=0;hThn++}rHome()};
 }
 
 /* ============ DATA KELAS ============ */
@@ -784,7 +926,6 @@ function rRekap(){
     <label class="l">Jenis Nilai</label>
     <select class="f" id="rJ"><option value="all">Semua Penilaian (${JENIS.map(j=>j.s).join(', ')})</option>${JENIS.map(j=>`<option value="${j.k}">${j.n}</option>`).join('')}</select>
     <button class="btn teal" id="rXls" style="margin-top:18px">${ico('xls')} Download Excel (.xlsx)</button>
-    <button class="btn" id="rXlsDr" style="border-color:#99f6e4;color:#0f766e">${ico('share')} Kirim Excel ke Drive / Email</button>
     <button class="btn pri" id="rPdfDr">${ico('share')} Kirim PDF ke Drive / Email</button>
     <button class="btn" id="rPdfDl" style="border-color:#bfdbfe;color:#1d4ed8">${ico('dl')} Unduh PDF</button>
     <button class="btn grn" id="rPdf">${ico('print')} Cetak (lewat printer / dialog cetak)</button>
@@ -803,7 +944,6 @@ function rRekap(){
   $('#rM').onchange=e=>{rMapel=e.target.value;drawRpt()};
   $('#rJ').onchange=e=>{rJenis=e.target.value;drawRpt()};
   $('#rXls').onclick=downloadXlsx;
-  $('#rXlsDr').onclick=sendExcel;
   $('#rPdfDr').onclick=pdfSend;
   $('#rPdfDl').onclick=pdfDownload;
   $('#rBkDr').onclick=sendBackup;
@@ -1242,20 +1382,6 @@ function reportXlsx(){
   return {blob:buildXlsx(sh),name:`Administrasi-Kelas-${nm}.xlsx`,sh,nm};
 }
 function downloadXlsx(){const r=reportXlsx();saveBlob(r.blob,r.name);toast('File Excel diunduh')}
-function reportCsv(r){
-  const q=v=>{v=(v&&typeof v==='object')?v.v:v;v=v==null?'':String(v);return /[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
-  const out=[];
-  r.sh.forEach((s,i)=>{if(i)out.push('','');out.push(q('=== '+s.name+' ==='));s.rows.forEach(row=>{const a=Array.from(row,x=>q(x));while(a.length&&a[a.length-1]==='')a.pop();out.push(a.join(','))})});
-  return {blob:new Blob(['\uFEFF'+out.join('\r\n')],{type:'text/csv'}),name:`Administrasi-Kelas-${r.nm}.csv`};
-}
-async function sendExcel(){
-  const r=reportXlsx();
-  const f=new File([r.blob],r.name,{type:XLSX_MIME});
-  if(navigator.canShare&&navigator.canShare({files:[f]})){return shareBlob(r.blob,r.name,XLSX_MIME)}
-  const c=reportCsv(r);
-  toast('Dikirim sebagai CSV (bisa dibuka di Excel / Google Sheets)');
-  return shareBlob(c.blob,c.name,'text/csv');
-}
 async function sendBackup(){
   toast('Menyiapkan backup...');
   const r=await buildBackup();
@@ -1428,7 +1554,8 @@ function initScale(){autoBase=14/detectScale();applyScale()}
 /* ============ INIT ============ */
 function wire(){
   $('#logoL').innerHTML=ico('cap',42);$('#logoA').innerHTML=ico('cap',30);
-  $('#outI').innerHTML=ico('out',20);$('#lockI').innerHTML=ico('lock',20);$('#eyeL').innerHTML=ico('eye',24);
+  $('#outI').innerHTML=ico('out',14);$('#lockI').innerHTML=ico('lock',20);$('#eyeL').innerHTML=ico('eye',24);
+  $('#logoA').onclick=()=>go('home');
   document.addEventListener('click',e=>{
     const eye=e.target.closest('[data-eye]');
     if(eye){const i=document.getElementById(eye.dataset.eye);i.type=i.type==='password'?'text':'password'}
@@ -1439,7 +1566,7 @@ function wire(){
     const u=$('#lu').value.trim().toLowerCase(),p=$('#lp').value;
     if(u===String(S.auth.u).toLowerCase()&&(p===S.auth.p||p.trim()===S.auth.p)){
       try{localStorage.setItem(SES,'1')}catch(_){}
-      showApp();
+      tab='home';showApp();
     }else $('#loginErr').textContent='Username atau password salah';
   };
   $('#btnLogin').onclick=doLogin;

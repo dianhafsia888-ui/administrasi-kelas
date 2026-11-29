@@ -255,6 +255,7 @@ const IC={
  lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
 cam:'<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
  note:'<path d="M4 4h12a2 2 0 0 1 2 2v14H6a2 2 0 0 1-2-2z"/><path d="M8 8h6M8 12h6M18 8h2M18 12h2"/>',
+ share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
  dl:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/>'
 };
 const ico=(n,sz)=>`<svg class="i" viewBox="0 0 24 24"${sz?` style="width:${sz}px;height:${sz}px"`:''}>${IC[n]}</svg>`;
@@ -784,10 +785,13 @@ function rRekap(){
     <label class="l">Jenis Nilai</label>
     <select class="f" id="rJ"><option value="all">Semua Penilaian (${JENIS.map(j=>j.s).join(', ')})</option>${JENIS.map(j=>`<option value="${j.k}">${j.n}</option>`).join('')}</select>
     <button class="btn teal" id="rXls" style="margin-top:18px">${ico('xls')} Download Excel (.xlsx)</button>
+    <button class="btn" id="rXlsDr" style="border-color:#99f6e4;color:#0f766e">${ico('share')} Kirim Excel ke Google Drive</button>
     <button class="btn grn" id="rPdf">${ico('print')} Cetak / Simpan PDF</button>
+    <div class="hint" style="margin:-2px 0 12px">Untuk PDF: ketuk Cetak / Simpan PDF, pilih <b>Simpan sebagai PDF</b>, lalu pilih folder Google Drive sebagai tujuan.</div>
     <hr class="sep">
     <div style="font-weight:700;margin-bottom:10px">Cadangan Data (Backup / Restore JSON):</div>
     <button class="btn" id="rBk">Export Backup JSON</button>
+    <button class="btn" id="rBkDr">${ico('share')} Kirim Backup JSON ke Drive</button>
     <button class="btn" id="rRs">Import / Restore JSON</button>
     <button class="btn red" id="rRst">Reset ke Data Contoh Awal</button>
   </div>
@@ -799,6 +803,8 @@ function rRekap(){
   $('#rM').onchange=e=>{rMapel=e.target.value;drawRpt()};
   $('#rJ').onchange=e=>{rJenis=e.target.value;drawRpt()};
   $('#rXls').onclick=downloadXlsx;
+  $('#rXlsDr').onclick=()=>{const r=reportXlsx();shareBlob(r.blob,r.name,XLSX_MIME)};
+  $('#rBkDr').onclick=async()=>{toast('Menyiapkan backup...');const r=await buildBackup();shareBlob(r.blob,r.name,'application/json')};
   $('#rPdf').onclick=async()=>{await drawRpt();setTimeout(()=>window.print(),200)};
   $('#rBk').onclick=exportJson;
   $('#rRs').onclick=importJson;
@@ -929,14 +935,13 @@ function saveBlob(blob,name){
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
   setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);
 }
-async function exportJson(){
-  toast('Menyiapkan backup...');
+async function buildBackup(){
   const fotos={};
   try{for(const k of await fotoKeys()){const b=await fotoGet(k);if(b)fotos[k]=await blobToData(b)}}catch(e){}
   const out=Object.assign({},S,{_foto:fotos});
-  saveBlob(new Blob([JSON.stringify(out)],{type:'application/json'}),`backup-administrasi-kelas-${isoDate(new Date())}.json`);
-  toast('Backup JSON diunduh');
+  return {blob:new Blob([JSON.stringify(out)],{type:'application/json'}),name:`backup-administrasi-kelas-${isoDate(new Date())}.json`};
 }
+async function exportJson(){toast('Menyiapkan backup...');const r=await buildBackup();saveBlob(r.blob,r.name);toast('Backup JSON diunduh')}
 function importJson(){
   const inp=document.createElement('input');inp.type='file';inp.accept='.json,application/json';
   inp.onchange=async()=>{
@@ -1051,15 +1056,35 @@ function shCatatan(){
   });
   return {name:'Catatan Kelas',rows:rows.concat(signRows(7)),widths:[6,11,18,30,24,40,12]};
 }
-function downloadXlsx(){
+function reportXlsx(){
   const sh=[];
   if(rLap==='all'||rLap==='siswa')sh.push(shSiswa());
   if(rLap==='all'||rLap==='absensi')sh.push(shAbsensi());
   if(rLap==='all'||rLap==='nilai')sh.push(shNilai());
   if(rLap==='all'||rLap==='catatan')sh.push(shCatatan());
   const nm={all:'Lengkap',siswa:'Data-Siswa',absensi:'Absensi-'+BULAN[rBln],nilai:'Nilai-'+rMapel.replace(/\s+/g,'-'),catatan:'Catatan-'+BULAN[rBln]}[rLap];
-  saveBlob(buildXlsx(sh),`Administrasi-Kelas-${nm}.xlsx`);
-  toast('File Excel diunduh');
+  return {blob:buildXlsx(sh),name:`Administrasi-Kelas-${nm}.xlsx`};
+}
+function downloadXlsx(){const r=reportXlsx();saveBlob(r.blob,r.name);toast('File Excel diunduh')}
+const XLSX_MIME='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+/* kirim lewat menu Bagikan Android (bisa pilih Google Drive) */
+async function shareBlob(blob,name,mime){
+  const file=new File([blob],name,{type:mime});
+  const can=!!(navigator.canShare&&navigator.canShare({files:[file]}));
+  if(!can){
+    saveBlob(blob,name);
+    alert('Perangkat/browser ini belum mendukung fitur Bagikan.\n\nFile "'+name+'" sudah diunduh ke HP. Buka aplikasi Google Drive, ketuk +, lalu Upload dan pilih file tersebut.');
+    return;
+  }
+  try{await navigator.share({files:[file],title:name,text:'Administrasi Kelas - '+S.set.sekolah});toast('Pilih "Drive" pada menu yang muncul')}
+  catch(e){
+    if(e&&e.name==='AbortError')return;
+    // izin berbagi kedaluwarsa (file besar): minta ketukan baru
+    const ov=modal(`<h3>File siap dikirim</h3><p style="color:var(--mut);margin:6px 0 14px">${esc(name)}<br>Ketuk tombol di bawah, lalu pilih <b>Drive</b>.</p><button class="btn grn" id="shGo">${ico('share')} Kirim ke Drive / Aplikasi Lain</button><button class="btn" id="shDl">Unduh saja</button><button class="btn" id="shX">Tutup</button>`);
+    $('#shGo',ov).onclick=async()=>{try{await navigator.share({files:[file],title:name});ov.remove()}catch(er){if(er&&er.name!=='AbortError'){saveBlob(blob,name);ov.remove();toast('Gagal berbagi, file diunduh')}}};
+    $('#shDl',ov).onclick=()=>{saveBlob(blob,name);ov.remove()};
+    $('#shX',ov).onclick=()=>ov.remove();
+  }
 }
 function downloadTemplate(){
   const rows=[[H('No'),H('Nama Lengkap'),H('L/P'),H('NISN'),H('Nama Orang Tua / Wali'),H('No. HP')],

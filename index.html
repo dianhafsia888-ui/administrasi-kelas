@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Administrasi Kelas</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1e3a8a">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
+<title>Administrasi Kelas</title>
 <style>
 :root{
   --pri:#1d4ed8;--pri-d:#1e3a8a;--bg:#f1f5f9;--card:#fff;--ink:#0f172a;--mut:#64748b;--line:#cbd5e1;
@@ -43,6 +43,8 @@ header.top{background:linear-gradient(135deg,#1e3a8a,#1d4ed8);color:#fff;padding
 .top h2{margin:0;font-size:1.25rem}
 .top .sb{opacity:.92;font-size:.85rem}
 .top .bar{border-top:1px solid rgba(255,255,255,.2);margin-top:12px;padding-top:12px;display:flex;justify-content:flex-end}
+.sbadge{flex:none;align-self:flex-start;border-radius:999px;padding:4px 8px;font-size:.62rem;font-weight:800;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.16);color:#fff;cursor:pointer;white-space:nowrap}
+.sbadge.ok{background:rgba(16,185,129,.85)}.sbadge.err{background:rgba(220,38,38,.9)}.sbadge.off{background:rgba(100,116,139,.8)}
 .btn-out{align-self:flex-start;background:rgba(220,38,38,.92);border:1px solid rgba(255,255,255,.35);color:#fff;font-weight:700;border-radius:10px;padding:5px 9px;display:flex;gap:5px;align-items:center;cursor:pointer;font-size:.68rem;flex:none}
 
 /* tabs */
@@ -324,7 +326,7 @@ hr.sep{border:0;border-top:1px solid #eef2f7;margin:16px 0}
       <div class="err" id="loginErr"></div>
       <button class="btn pri" type="button" id="btnLogin" style="margin-top:8px"><span id="lockI"></span> Masuk Aplikasi</button>
     </div>
-    <div class="foot">Sistem Administrasi Wali Kelas • Berjalan 100% Offline di Perangkat</div>
+    <div class="foot">Sistem Administrasi Wali Kelas • Berjalan Offline • Sinkronisasi Antar Perangkat Opsional</div>
   </div>
 </section>
 
@@ -334,6 +336,7 @@ hr.sep{border:0;border-top:1px solid #eef2f7;margin:16px 0}
     <div class="row">
       <div class="ic" id="logoA" role="button" aria-label="Beranda"></div>
       <div style="flex:1;min-width:0"><h2>Administrasi Kelas</h2><div class="sb" id="hdrSub"></div></div>
+      <button class="sbadge hide" id="syncBadge" type="button"></button>
       <button class="btn-out" id="btnOut"><span id="outI"></span> Keluar</button>
     </div>
   </header>
@@ -435,7 +438,7 @@ function load(){
     return;}}catch(e){}
   S=defaultState();save();
 }
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Gagal menyimpan: penyimpanan perangkat penuh/diblokir')}}
+/* save()/saveLocal() ada di modul sinkronisasi (di bawah) */
 
 /* ============ UI STATE ============ */
 let tab='home', q='';
@@ -456,7 +459,7 @@ function showLogin(){
 function showApp(){
   $('#login').classList.add('hide');$('#app').classList.remove('hide');
   $('#hdrSub').textContent=`${S.set.sekolah} • Kelas ${S.set.kelas}`;
-  renderTabs();render();
+  renderTabs();render();startSync();
 }
 function renderTabs(){
   $('#tabs').innerHTML=TABS.map(([k,i,l,c])=>`<button data-tab="${k}" style="--tc:${c}" class="${tab===k?'on':''}">${ico(i)}<span>${l}</span></button>`).join('');
@@ -1038,8 +1041,8 @@ function rRekap(){
   $('#rBk').onclick=exportJson;
   $('#rRs').onclick=importJson;
   $('#rRst').onclick=()=>{
-    if(confirm('Reset SEMUA data (siswa, absensi, nilai, pengaturan) ke data contoh awal? Akun login juga kembali ke bawaan. Tindakan ini tidak bisa dibatalkan.')){
-      S=defaultState();save();fotoClear().catch(()=>{});absDraft={};toast('Data dikembalikan ke contoh awal');render();}
+    if(confirm('Reset SEMUA data (siswa, absensi, nilai, pengaturan) ke data contoh awal? Akun login juga kembali ke bawaan.'+(cfg?' Karena sinkronisasi aktif, data di SEMUA perangkat ikut direset.':'')+' Tindakan ini tidak bisa dibatalkan.')){
+      S=defaultState();replaceAll();save();fotoClear().catch(()=>{});absDraft={};toast('Data dikembalikan ke contoh awal');render();}
   };
   drawRpt();
 }
@@ -1327,7 +1330,8 @@ function rSet(){
     <div class="desc">Kecilkan atau besarkan tulisan aplikasi jika tampilan terasa terlalu besar/kecil di HP Anda</div><hr class="sep">
     <label class="l" style="margin-top:0">Ukuran Tulisan</label>
     <select class="f" id="zmSel">${[[0.7,'Sangat Kecil (70%)'],[0.8,'Kecil (80%)'],[0.9,'Agak Kecil (90%)'],[1,'Normal (100%)'],[1.1,'Agak Besar (110%)'],[1.25,'Besar (125%)']].map(([v,l])=>`<option value="${v}"${v===getZoom()?' selected':''}>${l}</option>`).join('')}</select>
-  </div>`;
+  </div>${syncCardHtml()}`;
+  wireSyncCard();
   $('#zmSel').onchange=e=>{setZoom(+e.target.value);toast('Ukuran tampilan diubah')};
   $('#sSave').onclick=()=>{
     const g=id=>$('#'+id).value.trim();
@@ -1354,7 +1358,7 @@ function saveBlob(blob,name){
 async function buildBackup(){
   const fotos={};
   try{for(const k of await fotoKeys()){const b=await fotoGet(k);if(b)fotos[k]=await blobToData(b)}}catch(e){}
-  const out=Object.assign({},S,{_foto:fotos});
+  const out=Object.assign({},S,{_foto:fotos});delete out._m;
   return {blob:new Blob([JSON.stringify(out)],{type:'application/json'}),name:`backup-administrasi-kelas-${isoDate(new Date())}.json`};
 }
 async function exportJson(){toast('Menyiapkan backup...');const r=await buildBackup();saveBlob(r.blob,r.name);toast('Backup JSON diunduh')}
@@ -1365,12 +1369,12 @@ function importJson(){
     try{
       const d=JSON.parse(await f.text());
       if(!d||!Array.isArray(d.students)||typeof d.set!=='object')throw 0;
-      if(!confirm('Data saat ini akan DIGANTI dengan isi file backup. Lanjutkan?'))return;
+      if(!confirm('Data saat ini akan DIGANTI dengan isi file backup.'+(cfg?' Karena sinkronisasi aktif, data di semua perangkat ikut diganti.':'')+' Lanjutkan?'))return;
       const fo=d._foto||{};delete d._foto;
       S=d;const df=defaultState();for(const k in df)if(S[k]===undefined)S[k]=df[k];
       for(const k in df.set)if(S.set[k]===undefined)S.set[k]=df.set[k];
       try{await fotoClear();for(const k in fo){await fotoPut(k,await dataToBlob(fo[k]))}}catch(e){}
-      save();absDraft={};render();toast('Data berhasil dipulihkan');
+      delete S._m;replaceAll();save();absDraft={};render();toast('Data berhasil dipulihkan');
     }catch(e){toast('File backup tidak valid')}
   };
   inp.click();
@@ -1677,10 +1681,411 @@ function wire(){
   ['lu','lp'].forEach(id=>$('#'+id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();doLogin()}}));
   $('#btnOut').onclick=()=>{try{localStorage.removeItem(SES)}catch(_){}showLogin()};
 }
-if('serviceWorker' in navigator&&location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').catch(()=>{})}
-load();wire();initScale();
+/* ============ SINKRONISASI ANTAR PERANGKAT ============ */
+const SYNC_KEY='admKelasSync',SYNC_PEND='admKelasSyncPend';
+const GAS_CODE=`// Administrasi Kelas - Server Sinkronisasi (Google Apps Script)
+// Jangan bagikan kode ini ke orang lain (berisi kunci rahasia Anda).
+var TOKEN = '__TOKEN__';
+var FOLDER_NAME = 'AdministrasiKelas-Sync';
+
+function out_(o){return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);}
+function folder_(){var it=DriveApp.getFoldersByName(FOLDER_NAME);return it.hasNext()?it.next():DriveApp.createFolder(FOLDER_NAME);}
+function file_(f,n){var it=f.getFilesByName(n);return it.hasNext()?it.next():null;}
+function read_(f,n,def){var x=file_(f,n);if(!x)return def;try{return JSON.parse(x.getBlob().getDataAsString());}catch(e){return def;}}
+function write_(f,n,obj){var s=JSON.stringify(obj);var x=file_(f,n);if(x)x.setContent(s);else f.createFile(n,s,MimeType.PLAIN_TEXT);}
+function safe_(id){return String(id).replace(/[^A-Za-z0-9_-]/g,'');}
+
+function doGet(){return out_({ok:true,msg:'Administrasi Kelas - server sinkronisasi aktif'});}
+
+function doPost(e){
+  var lock=LockService.getScriptLock();
+  try{
+    lock.waitLock(30000);
+    var q=JSON.parse(e.postData.contents);
+    if(q.token!==TOKEN)return out_({ok:false,err:'token'});
+    var f=folder_();
+    var st=read_(f,'state.json',null);
+    var photos=read_(f,'photos.json',[]);
+    var a=q.action;
+    if(a==='ping')return out_({ok:true,rev:st?st.rev:0,photos:photos});
+    if(a==='pull'){
+      if(!st)return out_({ok:true,empty:true,rev:0,photos:photos});
+      if(q.rev===st.rev)return out_({ok:true,same:true,rev:st.rev,epoch:st.epoch,photos:photos});
+      return out_({ok:true,rev:st.rev,epoch:st.epoch,state:st.state,photos:photos});
+    }
+    if(a==='push'){
+      var cur=st?st.rev:0;
+      if(q.baseRev!==cur)return out_({ok:true,conflict:true,rev:cur});
+      var nr=cur+1;
+      write_(f,'state.json',{rev:nr,epoch:q.epoch,state:q.state});
+      if(q.keep&&q.keep.length!==undefined){
+        var keep={},i;for(i=0;i<q.keep.length;i++)keep[q.keep[i]]=1;
+        var left=[];
+        for(i=0;i<photos.length;i++){
+          var id=photos[i];
+          if(keep[id]){left.push(id);continue;}
+          var x=file_(f,'foto_'+safe_(id)+'.txt');
+          if(x&&(new Date().getTime()-x.getLastUpdated().getTime())<86400000){left.push(id);continue;}
+          if(x)x.setTrashed(true);
+        }
+        if(left.length!==photos.length){photos=left;write_(f,'photos.json',photos);}
+      }
+      return out_({ok:true,rev:nr,photos:photos});
+    }
+    if(a==='putPhoto'){
+      var n='foto_'+safe_(q.id)+'.txt';var ex=file_(f,n);
+      if(ex)ex.setContent(q.data);else f.createFile(n,q.data,MimeType.PLAIN_TEXT);
+      if(photos.indexOf(q.id)<0){photos.push(q.id);write_(f,'photos.json',photos);}
+      return out_({ok:true});
+    }
+    if(a==='getPhoto'){
+      var g=file_(f,'foto_'+safe_(q.id)+'.txt');
+      if(!g)return out_({ok:true,data:null});
+      return out_({ok:true,data:g.getBlob().getDataAsString()});
+    }
+    return out_({ok:false,err:'aksi tidak dikenal'});
+  }catch(err){
+    return out_({ok:false,err:String(err)});
+  }finally{
+    try{lock.releaseLock();}catch(x){}
+  }
+}
+`;
+
+let cfg=null;try{cfg=JSON.parse(localStorage.getItem(SYNC_KEY)||'null')}catch(e){}
+const cfgSave=()=>{try{cfg?localStorage.setItem(SYNC_KEY,JSON.stringify(cfg)):localStorage.removeItem(SYNC_KEY)}catch(e){}};
+
+/* ---- representasi data: setiap "sel" punya path, nilai, dan cap waktu ---- */
+function stable(o){
+  if(o===null||typeof o!=='object')return JSON.stringify(o)===undefined?'null':JSON.stringify(o);
+  if(Array.isArray(o))return'['+o.map(stable).join(',')+']';
+  return'{'+Object.keys(o).sort().map(k=>JSON.stringify(k)+':'+stable(o[k])).join(',')+'}';
+}
+const PK=(...a)=>JSON.stringify(a);
+function flat(st){
+  const f=new Map();
+  (st.students||[]).forEach(x=>f.set(PK('students',x.id),x));
+  (st.catatan||[]).forEach(x=>f.set(PK('catatan',x.id),x));
+  (st.mapel||[]).forEach(m=>f.set(PK('mapel',m),1));
+  for(const d in st.absensi||{})for(const s in st.absensi[d])if(st.absensi[d][s]!=null)f.set(PK('absensi',d,s),st.absensi[d][s]);
+  for(const m in st.nilai||{})for(const j in st.nilai[m])for(const s in st.nilai[m][j]){const v=st.nilai[m][j][s];if(v!=null)f.set(PK('nilai',m,j,s),v)}
+  for(const m in st.kktp||{})for(const j in st.kktp[m])if(st.kktp[m][j]!=null)f.set(PK('kktp',m,j),st.kktp[m][j]);
+  for(const k in st.set||{})f.set(PK('set',k),st.set[k]);
+  if(st.auth){f.set(PK('auth','u'),st.auth.u);f.set(PK('auth','p'),st.auth.p)}
+  return f;
+}
+function build(f,m){
+  const st={students:[],absensi:{},nilai:{},kktp:{},mapel:[],catatan:[],set:{},auth:{}},mp=[];
+  for(const [k,v] of f){
+    const p=JSON.parse(k);
+    switch(p[0]){
+      case'students':st.students.push(v);break;
+      case'catatan':st.catatan.push(v);break;
+      case'mapel':mp.push(p[1]);break;
+      case'absensi':(st.absensi[p[1]]=st.absensi[p[1]]||{})[p[2]]=v;break;
+      case'nilai':{const a=st.nilai[p[1]]=st.nilai[p[1]]||{};(a[p[2]]=a[p[2]]||{})[p[3]]=v;break}
+      case'kktp':(st.kktp[p[1]]=st.kktp[p[1]]||{})[p[2]]=v;break;
+      case'set':st.set[p[1]]=v;break;
+      case'auth':st.auth[p[1]]=v;break;
+    }
+  }
+  const byO=(a,b)=>((a._o||0)-(b._o||0))||String(a.id).localeCompare(String(b.id));
+  st.students.sort(byO);st.catatan.sort(byO);
+  const mk=n=>{const di=MAPEL_DEF.indexOf(n);return di>=0?[0,di,n]:[1,(m[PK('mapel',n)]||[0])[0],n]};
+  mp.sort((a,b)=>{const x=mk(a),y=mk(b);return(x[0]-y[0])||(x[1]-y[1])||String(x[2]).localeCompare(String(y[2]))});
+  st.mapel=mp;st._m=m;
+  return fillDefaults(st);
+}
+function fillDefaults(st){
+  const d=defaultState();
+  for(const k in d.set)if(st.set[k]===undefined)st.set[k]=d.set[k];
+  if(st.auth.u===undefined||st.auth.p===undefined)st.auth=Object.assign({},DEF_AUTH,st.auth);
+  return st;
+}
+function ent(f,m,k){
+  const mm=m[k];
+  if(f.has(k))return{ts:(mm&&!mm[1])?mm[0]:0,del:0,v:f.get(k)};
+  if(mm&&mm[1])return{ts:mm[0],del:1};
+  return null;
+}
+function mergeState(a,b){
+  const fa=flat(a),fb=flat(b),ma=a._m||{},mb=b._m||{};
+  const keys=new Set([...fa.keys(),...fb.keys(),...Object.keys(ma),...Object.keys(mb)]);
+  const f=new Map(),m={},cut=Date.now()-90*864e5;
+  for(const k of keys){
+    const x=ent(fa,ma,k),y=ent(fb,mb,k);let w;
+    if(!x)w=y;else if(!y)w=x;
+    else if(x.ts!==y.ts)w=x.ts>y.ts?x:y;
+    else{const sx=x.del?'\u0000':stable(x.v),sy=y.del?'\u0000':stable(y.v);w=sx>=sy?x:y}
+    if(!w)continue;
+    if(w.del){if(w.ts>cut)m[k]=[w.ts,1]}
+    else{f.set(k,w.v);if(w.ts)m[k]=[w.ts,0]}
+  }
+  return build(f,m);
+}
+let snap=null,lastTs=0;
+const nextTs=()=>(lastTs=Math.max(Date.now(),lastTs+1));
+const strs=st=>{const o=new Map();for(const [k,v] of flat(st))o.set(k,stable(v));return o};
+function ensureOrd(){
+  for(const L of['students','catatan']){
+    const a=S[L]||[];let mx=0;
+    a.forEach(x=>{if(typeof x._o==='number')mx=Math.max(mx,x._o)});
+    a.forEach(x=>{if(typeof x._o!=='number')x._o=++mx});
+  }
+}
+function stampChanges(){
+  const cur=strs(S);
+  if(!snap){snap=cur;return}
+  const m=S._m=S._m||{};
+  for(const [k,v] of cur){if(snap.get(k)!==v)m[k]=[nextTs(),0]}
+  for(const k of snap.keys())if(!cur.has(k))m[k]=[nextTs(),1];
+  snap=cur;
+}
+function restampAll(){
+  const m={};for(const k of flat(S).keys())m[k]=[nextTs(),0];
+  S._m=m;snap=strs(S);
+}
+const sigOf=st=>stable({s:[...flat(st)].map(([k,v])=>[k,v]).sort((a,b)=>a[0]<b[0]?-1:1),m:st._m||{}});
+
+/* ---- simpan lokal + jadwalkan sinkron ---- */
+let ver=0;
+function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Gagal menyimpan: penyimpanan perangkat penuh/diblokir')}}
+function save(){ensureOrd();stampChanges();saveLocal();ver++;if(cfg){cfg.dirty=true;cfgSave();schedSync(2500)}}
+function replaceAll(){ensureOrd();restampAll();if(cfg){cfg.force=true;cfg.dirty=true;cfgSave();schedSync(800)}}
+
+/* ---- UI status ---- */
+let syncSt='off',syncMsg='',pendingRefresh=false;
+function setSync(st,msg){
+  syncSt=st;syncMsg=msg||'';
+  const b=$('#syncBadge');
+  if(b){
+    if(!cfg){b.classList.add('hide')}
+    else{
+      b.classList.remove('hide');
+      b.className='sbadge '+st;
+      b.textContent=st==='run'?'⟳ Sinkron…':st==='ok'?'● Tersinkron':st==='off'?'○ Offline':'! Gagal';
+      b.title=msg||'';
+    }
+  }
+  const e=$('#syncSt');if(e)e.innerHTML=syncStatusHtml();
+}
+function ago(t){if(!t)return'belum pernah';const s=Math.round((Date.now()-t)/1000);return s<10?'baru saja':s<60?s+' detik lalu':s<3600?Math.round(s/60)+' menit lalu':new Date(t).toLocaleString('id-ID')}
+function syncStatusHtml(){
+  if(!cfg)return'';
+  const col=syncSt==='ok'?'#059669':syncSt==='err'?'#dc2626':'#64748b';
+  const lbl=syncSt==='run'?'Sedang menyinkronkan…':syncSt==='ok'?'Tersinkron':syncSt==='off'?'Offline — menunggu koneksi':'Gagal: '+esc(syncMsg);
+  return`<span style="color:${col};font-weight:800">${lbl}</span><br><span style="color:var(--mut);font-size:.74rem">Terakhir berhasil: ${ago(cfg.last)}</span>`;
+}
+function uiRefresh(){
+  if($('#modalRoot .ov')||(tab==='absen'&&Object.keys(absDraft).length)||/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement||{}).tagName||'')){pendingRefresh=true;return}
+  pendingRefresh=false;
+  try{if(tab==='set'){const e=$('#syncSt');if(e)e.innerHTML=syncStatusHtml()}else render()}catch(e){}
+}
+document.addEventListener('focusout',()=>{if(pendingRefresh)setTimeout(uiRefresh,400)});
+
+/* ---- jaringan ---- */
+async function api(action,body){
+  const ctl=new AbortController(),big=action==='putPhoto'||action==='getPhoto'||action==='push';
+  const to=setTimeout(()=>ctl.abort(),big?120000:45000);
+  try{
+    const r=await fetch(cfg.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action,token:cfg.token},body||{})),signal:ctl.signal,redirect:'follow'});
+    const t=await r.text();let j;
+    try{j=JSON.parse(t)}catch(e){throw new Error('Respons server tidak valid. Pastikan URL benar dan akses diset "Siapa saja".')}
+    if(!j.ok)throw new Error(j.err==='token'?'Kunci rahasia tidak cocok dengan kode di server':(j.err||'Server menolak'));
+    return j;
+  }catch(e){
+    if(e.name==='AbortError')throw new Error('Waktu habis');
+    if(e instanceof TypeError)throw Object.assign(new Error('Tidak ada koneksi'),{offline:true});
+    throw e;
+  }finally{clearTimeout(to)}
+}
+const photoIds=()=>{const s=new Set();(S.catatan||[]).forEach(c=>(c.fotos||[]).forEach(f=>s.add(f)));return[...s]};
+function adoptRemote(st){
+  S=fillDefaults(Object.assign({students:[],absensi:{},nilai:{},kktp:{},mapel:[],catatan:[],set:{},auth:{}},st));
+  if(!S._m)S._m={};
+  snap=strs(S);saveLocal();
+}
+let busy=false,again=false,timer=null;
+function schedSync(ms){if(!cfg)return;clearTimeout(timer);timer=setTimeout(()=>syncNow(),ms)}
+async function syncNow(manual){
+  if(!cfg)return;
+  if(busy){again=true;return}
+  if(!navigator.onLine){setSync('off');return}
+  busy=true;setSync('run');
+  try{
+    let photos=[],ok=false;
+    for(let i=0;i<5&&!ok;i++){
+      const startVer=ver;
+      const r=await api('pull',{rev:cfg.rev||0});
+      photos=r.photos||[];
+      const before=sigOf(S);
+      if(r.empty){cfg.rev=0;if(!cfg.force)cfg.dirty=true}
+      else if(!r.same){
+        if(cfg.epoch&&r.epoch&&r.epoch!==cfg.epoch&&!cfg.force){
+          adoptRemote(r.state);cfg.epoch=r.epoch;cfg.rev=r.rev;cfg.dirty=false;cfg.last=Date.now();cfgSave();
+          await syncPhotos(photos,true);uiRefresh();ok=true;break;
+        }
+        if(!cfg.force){S=mergeState(S,r.state);snap=strs(S);saveLocal()}
+      }
+      let need=cfg.force||cfg.dirty;
+      if(!r.same&&!r.empty&&!cfg.force)need=sigOf(S)!==sigOf(r.state);
+      if(r.empty)need=true;
+      if(need){
+        await syncPhotos(photos,false);
+        const ep=cfg.force||!cfg.epoch?uid():cfg.epoch;
+        const p=await api('push',{baseRev:r.rev||0,epoch:ep,state:S,keep:photoIds()});
+        if(p.conflict)continue;
+        cfg.rev=p.rev;cfg.epoch=ep;cfg.force=false;photos=p.photos||photos;
+      }else cfg.rev=r.rev;
+      cfg.dirty=(ver!==startVer);cfg.last=Date.now();cfgSave();ok=true;
+      await syncPhotos(photos,true);
+      if(sigOf(S)!==before)uiRefresh();
+    }
+    if(!ok)throw new Error('Server sibuk, coba lagi');
+    setSync('ok');
+  }catch(e){
+    setSync(e.offline?'off':'err',e.message);
+    if(manual)toast('Sinkron gagal: '+e.message);
+  }finally{
+    busy=false;
+    if(again){again=false;schedSync(1500)}
+  }
+}
+async function syncPhotos(srv,download){
+  const need=photoIds();if(!need.length)return;
+  let have;try{have=new Set(await fotoKeys())}catch(e){return}
+  const sv=new Set(srv);let got=0;
+  for(const id of need){
+    try{
+      if(have.has(id)&&!sv.has(id)){
+        const b=await fotoGet(id);
+        if(b){await api('putPhoto',{id,data:await blobToData(b)});sv.add(id)}
+      }else if(download&&!have.has(id)&&sv.has(id)){
+        const r=await api('getPhoto',{id});
+        if(r.data){await fotoPut(id,await dataToBlob(r.data));got++}
+      }
+    }catch(e){if(e.offline)throw e}
+  }
+  if(got)uiRefresh();
+}
+
+/* ---- menghubungkan ---- */
+const KODE_P='AK1.';
+function kodeSambung(){return KODE_P+btoa(JSON.stringify({u:cfg.url,t:cfg.token}))}
+function parseKode(s){
+  s=String(s||'').trim();if(!s.startsWith(KODE_P))return null;
+  try{const o=JSON.parse(atob(s.slice(KODE_P.length)));return o&&o.u&&o.t?o:null}catch(e){return null}
+}
+const URL_OK=u=>/^https:\/\/script\.google(usercontent)?\.com\/.+/.test(u);
+function chooseModal(info){
+  return new Promise(res=>{
+    const ov=modal(`<h3>Server sudah berisi data</h3>
+      <div style="font-size:.84rem;line-height:1.55">Di server: <b>${info.sSiswa} siswa</b>, <b>${info.sCat} catatan</b>.<br>Di perangkat ini: <b>${info.lSiswa} siswa</b>, <b>${info.lCat} catatan</b>.<br><br>
+      <b>Pakai data server</b> — data di perangkat ini diganti dengan data server (disarankan untuk HP/laptop baru).<br><br>
+      <b>Gabungkan</b> — data kedua sisi disatukan (jika ada yang bentrok, data perangkat ini yang dipakai).</div>
+      <button class="btn pri" id="chS" style="margin-top:14px">Pakai Data Server</button>
+      <button class="btn" id="chM">Gabungkan</button>
+      <button class="btn" id="chC">Batal</button>`);
+    const done=v=>{ov.remove();res(v)};
+    $('#chS',ov).onclick=()=>done('server');$('#chM',ov).onclick=()=>done('merge');$('#chC',ov).onclick=()=>done(null);
+  });
+}
+async function doConnect(url,token){
+  url=String(url||'').trim();
+  if(!URL_OK(url)){toast('URL tidak valid. Salin "URL aplikasi web" dari Google Apps Script.');return false}
+  if(!/\/exec$/.test(url.split('?')[0])){toast('URL harus berakhiran /exec');return false}
+  const old=cfg;cfg={url,token,rev:0,epoch:null,dirty:true,force:false,last:0};
+  try{
+    toast('Menghubungkan…');
+    const r=await api('pull',{rev:0});
+    if(r.empty){
+      ensureOrd();restampAll();saveLocal();cfg.epoch=uid();cfgSave();
+    }else{
+      const info={sSiswa:(r.state.students||[]).length,sCat:(r.state.catatan||[]).length,lSiswa:S.students.length,lCat:(S.catatan||[]).length};
+      const c=await chooseModal(info);
+      if(!c){cfg=old;return false}
+      if(c==='server'){adoptRemote(r.state);cfg.dirty=false}
+      else{ensureOrd();restampAll();S=mergeState(S,r.state);snap=strs(S);saveLocal();cfg.dirty=true}
+      cfg.epoch=r.epoch;cfg.rev=r.rev;cfgSave();
+    }
+    try{localStorage.removeItem(SYNC_PEND)}catch(e){}
+    setSync('run');await syncNow(true);
+    toast('Sinkronisasi aktif');render();
+    return true;
+  }catch(e){cfg=old;toast('Gagal terhubung: '+e.message);return false}
+}
+function copyText(t,ta){
+  const ok=()=>toast('Tersalin');
+  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(ok,()=>fb());else fb();
+  function fb(){try{if(ta){ta.focus();ta.select();ta.setSelectionRange(0,1e6)}document.execCommand('copy');ok()}catch(e){toast('Salin manual: tekan lama lalu Salin')}}
+}
+function syncCardHtml(){
+  const head=`<h3>${ico('share',22)} 4. Sinkronisasi Antar Perangkat</h3>`;
+  if(!cfg)return`<div class="card">${head}
+    <div class="desc">Satu akun &amp; satu data di HP dan laptop. Input di satu perangkat otomatis muncul di perangkat lain. Data tersimpan di Google Drive Anda sendiri (folder “AdministrasiKelas-Sync”). Tanpa pengaturan ini aplikasi tetap bisa dipakai offline seperti biasa.</div><hr class="sep">
+    <button class="btn pri" id="syA" style="margin-top:0">Hubungkan Perangkat Pertama</button>
+    <button class="btn" id="syB">Perangkat Kedua: Tempel Kode Sambung</button></div>`;
+  return`<div class="card">${head}
+    <div class="desc">Sinkronisasi aktif. Perubahan dikirim otomatis beberapa detik setelah disimpan, dan data perangkat lain diambil tiap 1 menit atau saat aplikasi dibuka.</div><hr class="sep">
+    <div id="syncSt" style="font-size:.84rem;line-height:1.5">${syncStatusHtml()}</div>
+    <button class="btn pri" id="syNow">Sinkronkan Sekarang</button>
+    <button class="btn" id="syCopy">Salin Kode Sambung (untuk HP/laptop lain)</button>
+    <button class="btn red" id="syOff">Putuskan Sinkronisasi</button></div>`;
+}
+function wireSyncCard(){
+  const A=$('#syA');if(A)A.onclick=firstDeviceModal;
+  const B=$('#syB');if(B)B.onclick=secondDeviceModal;
+  const N=$('#syNow');if(N)N.onclick=()=>syncNow(true);
+  const C=$('#syCopy');if(C)C.onclick=()=>{const ov=modal(`<h3>Kode Sambung</h3><div class="desc">Di HP/laptop lain: buka Pengaturan → Sinkronisasi → “Perangkat Kedua”, lalu tempel kode ini. <b>Rahasia — jangan dibagikan.</b></div><textarea class="f" id="kdT" rows="5" readonly style="font-family:monospace;font-size:.68rem"></textarea><div class="row2" style="margin-top:14px"><button class="btn" id="kdX">Tutup</button><button class="btn pri" id="kdC">Salin</button></div>`);const t=$('#kdT',ov);t.value=kodeSambung();$('#kdX',ov).onclick=()=>ov.remove();$('#kdC',ov).onclick=()=>copyText(t.value,t)};
+  const O=$('#syOff');if(O)O.onclick=()=>{if(confirm('Putuskan sinkronisasi di perangkat ini? Data di perangkat tetap ada, hanya tidak lagi terhubung ke perangkat lain.')){cfg=null;cfgSave();setSync('off');toast('Sinkronisasi diputuskan');rSet()}};
+}
+function firstDeviceModal(){
+  let pend=null;try{pend=localStorage.getItem(SYNC_PEND)}catch(e){}
+  if(!pend){pend=Array.from(crypto.getRandomValues(new Uint8Array(18)),b=>b.toString(36).padStart(2,'0')).join('');try{localStorage.setItem(SYNC_PEND,pend)}catch(e){}}
+  const code=GAS_CODE.replace('__TOKEN__',pend);
+  const ov=modal(`<h3>Hubungkan Perangkat Pertama</h3>
+    <div style="font-size:.8rem;line-height:1.55">
+    <b>Langkah 1.</b> Salin kode server di bawah ini.
+    <textarea class="f" id="gCode" rows="5" readonly style="font-family:monospace;font-size:.62rem;margin:6px 0"></textarea>
+    <button class="btn" id="gCopy" style="margin:0 0 10px">Salin Kode Server</button>
+    <b>Langkah 2.</b> Buka <b>script.google.com</b> (masuk dengan akun Google Anda) → <b>Proyek baru</b> → hapus semua isi editor → <b>tempel</b> kode → klik ikon simpan.<br><br>
+    <b>Langkah 3.</b> Klik <b>Terapkan → Deployment baru</b> → ikon roda gigi → pilih <b>Aplikasi web</b>. Isi <b>Jalankan sebagai: Saya</b> dan <b>Yang memiliki akses: Siapa saja</b> → <b>Terapkan</b>. Klik <b>Beri akses</b> dan pilih akun Anda (jika muncul “Google belum memverifikasi aplikasi ini”, pilih <b>Lanjutan</b> → <b>Buka … (tidak aman)</b> → <b>Izinkan</b>; ini aman karena skrip milik Anda sendiri). Salin <b>URL aplikasi web</b>.<br><br>
+    <b>Langkah 4.</b> Tempel URL tadi:
+    <input class="f" id="gUrl" placeholder="https://script.google.com/macros/s/…/exec" autocapitalize="none" style="margin-top:6px">
+    </div>
+    <div class="row2" style="margin-top:14px"><button class="btn" id="gX">Tutup</button><button class="btn pri" id="gGo">Hubungkan</button></div>`);
+  const t=$('#gCode',ov);t.value=code;
+  $('#gCopy',ov).onclick=()=>copyText(code,t);
+  $('#gX',ov).onclick=()=>ov.remove();
+  $('#gGo',ov).onclick=async()=>{const b=$('#gGo',ov);b.disabled=true;const ok=await doConnect($('#gUrl',ov).value,pend);b.disabled=false;if(ok)ov.remove()};
+}
+function secondDeviceModal(){
+  const ov=modal(`<h3>Perangkat Kedua</h3>
+    <div class="desc">Di perangkat pertama buka Pengaturan → Sinkronisasi → <b>Salin Kode Sambung</b>, kirim ke perangkat ini (mis. lewat WhatsApp ke diri sendiri), lalu tempel di bawah.</div>
+    <textarea class="f" id="kdIn" rows="4" placeholder="AK1.…" style="font-family:monospace;font-size:.68rem"></textarea>
+    <div class="row2" style="margin-top:14px"><button class="btn" id="kdX">Batal</button><button class="btn pri" id="kdGo">Hubungkan</button></div>`);
+  $('#kdX',ov).onclick=()=>ov.remove();
+  $('#kdGo',ov).onclick=async()=>{
+    const o=parseKode($('#kdIn',ov).value);if(!o){toast('Kode Sambung tidak valid');return}
+    const b=$('#kdGo',ov);b.disabled=true;const ok=await doConnect(o.u,o.t);b.disabled=false;if(ok)ov.remove();
+  };
+}
+function startSync(){
+  if(!cfg){setSync('off');return}
+  setSync(syncSt==='ok'?'ok':'run');syncNow();
+}
+(function(){
+  setInterval(()=>{if(pendingRefresh)uiRefresh();if(cfg&&!document.hidden)syncNow()},60000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cfg)syncNow()});
+  window.addEventListener('online',()=>{if(cfg)syncNow()});
+  window.addEventListener('offline',()=>{if(cfg)setSync('off')});
+  document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#syncBadge'))syncNow(true)});
+})();
+
+load();if(!snap)snap=strs(S);wire();initScale();
 let logged=false;try{logged=localStorage.getItem(SES)==='1'}catch(_){}
 logged?showApp():showLogin();
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 </script>
 </body>
 </html>

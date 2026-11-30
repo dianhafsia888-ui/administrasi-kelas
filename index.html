@@ -1895,7 +1895,7 @@ async function api(action,body){
     return j;
   }catch(e){
     if(e.name==='AbortError')throw new Error('Waktu habis');
-    if(e instanceof TypeError)throw Object.assign(new Error('Tidak ada koneksi'),{offline:true});
+    if(e instanceof TypeError){if(!navigator.onLine)throw Object.assign(new Error('Tidak ada koneksi internet'),{offline:true});throw new Error('Server Google menolak/tidak terjangkau. Pastikan "Yang memiliki akses" = Siapa saja, lalu Terapkan ulang (Kelola deployment → Edit → Versi baru). Tes: buka URL di browser, harus tampil tulisan "server sinkronisasi aktif".')}
     throw e;
   }finally{clearTimeout(to)}
 }
@@ -2049,7 +2049,7 @@ function firstDeviceModal(){
     <textarea class="f" id="gCode" rows="5" readonly style="font-family:monospace;font-size:.62rem;margin:6px 0"></textarea>
     <button class="btn" id="gCopy" style="margin:0 0 10px">Salin Kode Server</button>
     <b>Langkah 2.</b> Buka <b>script.google.com</b> (masuk dengan akun Google Anda) → <b>Proyek baru</b> → hapus semua isi editor → <b>tempel</b> kode → klik ikon simpan.<br><br>
-    <b>Langkah 3.</b> Klik <b>Terapkan → Deployment baru</b> → ikon roda gigi → pilih <b>Aplikasi web</b>. Isi <b>Jalankan sebagai: Saya</b> dan <b>Yang memiliki akses: Siapa saja</b> → <b>Terapkan</b>. Klik <b>Beri akses</b> dan pilih akun Anda (jika muncul “Google belum memverifikasi aplikasi ini”, pilih <b>Lanjutan</b> → <b>Buka … (tidak aman)</b> → <b>Izinkan</b>; ini aman karena skrip milik Anda sendiri). Salin <b>URL aplikasi web</b>.<br><br>
+    <b>Langkah 3.</b> Klik <b>Terapkan → Deployment baru</b> → ikon roda gigi → pilih <b>Aplikasi web</b>. Isi <b>Jalankan sebagai: Saya</b> dan <b>Yang memiliki akses: Siapa saja</b> → <b>Terapkan</b>. Klik <b>Beri akses</b> dan pilih akun Anda (jika muncul “Google belum memverifikasi aplikasi ini”, pilih <b>Lanjutan</b> → <b>Buka … (tidak aman)</b> → <b>Izinkan</b>; ini aman karena skrip milik Anda sendiri). Salin <b>URL aplikasi web</b>.<br><b>Tes:</b> tempel URL itu di browser (tab baru). Harus tampil tulisan <i>“server sinkronisasi aktif”</i>. Jika muncul halaman login Google atau galat, berarti akses belum “Siapa saja”.<br><br>
     <b>Langkah 4.</b> Tempel URL tadi:
     <input class="f" id="gUrl" placeholder="https://script.google.com/macros/s/…/exec" autocapitalize="none" style="margin-top:6px">
     </div>

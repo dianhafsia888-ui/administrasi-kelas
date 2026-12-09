@@ -8,6 +8,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
+<script src="config.js"></script>
 <title>Administrasi Kelas</title>
 <style>
 :root{
@@ -45,6 +46,9 @@ header.top{background:linear-gradient(135deg,#1e3a8a,#1d4ed8);color:#fff;padding
 .top .bar{border-top:1px solid rgba(255,255,255,.2);margin-top:12px;padding-top:12px;display:flex;justify-content:flex-end}
 .sbadge{flex:none;align-self:flex-start;border-radius:999px;padding:4px 8px;font-size:.62rem;font-weight:800;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.16);color:#fff;cursor:pointer;white-space:nowrap}
 .sbadge.ok{background:rgba(16,185,129,.85)}.sbadge.err{background:rgba(220,38,38,.9)}.sbadge.off{background:rgba(100,116,139,.8)}
+.lockov{position:fixed;inset:0;z-index:40;background:linear-gradient(135deg,#1e3a8a,#1d4ed8);display:flex;align-items:flex-start;justify-content:center;padding:max(16px,env(safe-area-inset-top)) 16px 24px;overflow:auto}
+.lockbox .row2{display:flex;gap:10px}.lockbox .row2 .btn{margin:0}
+.lockbox{background:#fff;border-radius:20px;padding:20px 18px;width:100%;max-width:400px;margin:auto;box-shadow:0 20px 50px rgba(0,0,0,.35)}
 .btn-out{align-self:flex-start;background:rgba(220,38,38,.92);border:1px solid rgba(255,255,255,.35);color:#fff;font-weight:700;border-radius:10px;padding:5px 9px;display:flex;gap:5px;align-items:center;cursor:pointer;font-size:.68rem;flex:none}
 
 /* tabs */
@@ -457,6 +461,8 @@ function showLogin(){
   $('#lu').value='';$('#lp').value='';$('#loginErr').textContent='';
 }
 function showApp(){
+  if(needLock()){showLock();return}
+  const lo=$('#lockOv');if(lo)lo.remove();
   $('#login').classList.add('hide');$('#app').classList.remove('hide');
   $('#hdrSub').textContent=`${S.set.sekolah} • Kelas ${S.set.kelas}`;
   renderTabs();render();startSync();
@@ -1755,6 +1761,18 @@ function doPost(e){
 let cfg=null;try{cfg=JSON.parse(localStorage.getItem(SYNC_KEY)||'null')}catch(e){}
 const cfgSave=()=>{try{cfg?localStorage.setItem(SYNC_KEY,JSON.stringify(cfg)):localStorage.removeItem(SYNC_KEY)}catch(e){}};
 
+/* ---- kode akses (lisensi) & server pusat ---- */
+const LIC_KEY='admKelasLic',DK_KEY='admKelasDk',CEN_OV='admKelasCentralOv';
+const CENTRAL=(()=>{let u=String(window.AK_CENTRAL||'').trim();if(!u)try{u=localStorage.getItem(CEN_OV)||''}catch(e){}return u})();
+let lic=null;try{lic=JSON.parse(localStorage.getItem(LIC_KEY)||'null')}catch(e){}
+const licSave=()=>{try{lic?localStorage.setItem(LIC_KEY,JSON.stringify(lic)):localStorage.removeItem(LIC_KEY)}catch(e){}};
+function devKey(){let k='';try{k=localStorage.getItem(DK_KEY)||''}catch(e){}
+  if(!k){k=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');try{localStorage.setItem(DK_KEY,k)}catch(e){}}return k}
+const fmtCode=c=>String(c).replace(/(.{4})(?=.)/g,'$1-');
+const devLabel=()=>/Android/i.test(navigator.userAgent)?'HP Android':/iPhone|iPad/i.test(navigator.userAgent)?'iOS':'Laptop/PC';
+const needLock=()=>!!CENTRAL&&!(lic&&lic.code);
+const LIC_LOST=['lisensi-invalid','lisensi-dicabut','perangkat-tidak-terdaftar'];
+
 /* ---- representasi data: setiap "sel" punya path, nilai, dan cap waktu ---- */
 function stable(o){
   if(o===null||typeof o!=='object')return JSON.stringify(o)===undefined?'null':JSON.stringify(o);
@@ -1884,21 +1902,23 @@ function uiRefresh(){
 document.addEventListener('focusout',()=>{if(pendingRefresh)setTimeout(uiRefresh,400)});
 
 /* ---- jaringan ---- */
-async function api(action,body){
+const ERRMSG={'token':'Kunci rahasia tidak cocok dengan kode di server','lisensi-invalid':'Kode akses tidak dikenal','lisensi-dicabut':'Kode akses dicabut oleh pemilik aplikasi','perangkat-tidak-terdaftar':'Perangkat ini tidak terdaftar lagi pada kode akses','kode-salah':'Kode akses salah','kode-dicabut':'Kode akses ini dicabut oleh pemilik aplikasi','kode-sudah-dipakai':'Kode ini sudah dipakai di perangkat lain. Minta Kode 4 Digit dari perangkat yang sudah aktif.','pin-salah':'Kode 4 digit salah atau sudah kedaluwarsa','terkunci':'Terlalu banyak percobaan salah. Coba lagi 10–15 menit lagi.','perangkat-penuh':'Jumlah perangkat untuk kode ini sudah penuh. Hubungi pemilik aplikasi.','kunci-salah':'Kunci pemilik salah','kunci-belum-diatur':'Kunci pemilik di server pusat belum diganti (lihat petunjuk)'};
+async function rpc(url,action,body){
   const ctl=new AbortController(),big=action==='putPhoto'||action==='getPhoto'||action==='push';
   const to=setTimeout(()=>ctl.abort(),big?120000:45000);
   try{
-    const r=await fetch(cfg.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action,token:cfg.token},body||{})),signal:ctl.signal,redirect:'follow'});
+    const r=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action},body||{})),signal:ctl.signal,redirect:'follow'});
     const t=await r.text();let j;
     try{j=JSON.parse(t)}catch(e){throw new Error('Respons server tidak valid. Pastikan URL benar dan akses diset "Siapa saja".')}
-    if(!j.ok)throw new Error(j.err==='token'?'Kunci rahasia tidak cocok dengan kode di server':(j.err||'Server menolak'));
+    if(!j.ok)throw Object.assign(new Error(ERRMSG[j.err]||j.err||'Server menolak'),{code:j.err});
     return j;
   }catch(e){
     if(e.name==='AbortError')throw new Error('Waktu habis');
-    if(e instanceof TypeError){if(!navigator.onLine)throw Object.assign(new Error('Tidak ada koneksi internet'),{offline:true});throw new Error('Server Google menolak/tidak terjangkau. Pastikan "Yang memiliki akses" = Siapa saja, lalu Terapkan ulang (Kelola deployment → Edit → Versi baru). Tes: buka URL di browser, harus tampil tulisan "server sinkronisasi aktif".')}
+    if(e instanceof TypeError){if(!navigator.onLine)throw Object.assign(new Error('Tidak ada koneksi internet'),{offline:true});throw new Error('Server Google menolak/tidak terjangkau. Pastikan "Yang memiliki akses" = Siapa saja, lalu Terapkan ulang (Kelola deployment → Edit → Versi baru). Tes: buka URL di browser, harus tampil tulisan "server ... aktif".')}
     throw e;
   }finally{clearTimeout(to)}
 }
+const api=(action,body)=>rpc(cfg.url,action,Object.assign({token:cfg.token},body));
 const photoIds=()=>{const s=new Set();(S.catatan||[]).forEach(c=>(c.fotos||[]).forEach(f=>s.add(f)));return[...s]};
 function adoptRemote(st){
   S=fillDefaults(Object.assign({students:[],absensi:{},nilai:{},kktp:{},mapel:[],catatan:[],set:{},auth:{}},st));
@@ -1944,6 +1964,7 @@ async function syncNow(manual){
     if(!ok)throw new Error('Server sibuk, coba lagi');
     setSync('ok');
   }catch(e){
+    if(CENTRAL&&LIC_LOST.includes(e.code)){licLost(e.message);return}
     setSync(e.offline?'off':'err',e.message);
     if(manual)toast('Sinkron gagal: '+e.message);
   }finally{
@@ -1990,11 +2011,11 @@ function chooseModal(info){
     $('#chS',ov).onclick=()=>done('server');$('#chM',ov).onclick=()=>done('merge');$('#chC',ov).onclick=()=>done(null);
   });
 }
-async function doConnect(url,token){
+async function doConnect(url,token,central){
   url=String(url||'').trim();
   if(!URL_OK(url)){toast('URL tidak valid. Salin "URL aplikasi web" dari Google Apps Script.');return false}
   if(!/\/exec$/.test(url.split('?')[0])){toast('URL harus berakhiran /exec');return false}
-  const old=cfg;cfg={url,token,rev:0,epoch:null,dirty:true,force:false,last:0};
+  const old=cfg;cfg={url,token,rev:0,epoch:null,dirty:true,force:false,last:0};if(central)cfg.central=1;
   try{
     toast('Menghubungkan…');
     const r=await api('pull',{rev:0});
@@ -2020,6 +2041,7 @@ function copyText(t,ta){
   function fb(){try{if(ta){ta.focus();ta.select();ta.setSelectionRange(0,1e6)}document.execCommand('copy');ok()}catch(e){toast('Salin manual: tekan lama lalu Salin')}}
 }
 function syncCardHtml(){
+  if(CENTRAL)return centralCardHtml();
   const head=`<h3>${ico('share',22)} 4. Sinkronisasi Antar Perangkat</h3>`;
   if(!cfg)return`<div class="card">${head}
     <div class="desc">Satu akun &amp; satu data di HP dan laptop. Input di satu perangkat otomatis muncul di perangkat lain. Data tersimpan di Google Drive Anda sendiri (folder “AdministrasiKelas-Sync”). Tanpa pengaturan ini aplikasi tetap bisa dipakai offline seperti biasa.</div><hr class="sep">
@@ -2033,6 +2055,9 @@ function syncCardHtml(){
     <button class="btn red" id="syOff">Putuskan Sinkronisasi</button></div>`;
 }
 function wireSyncCard(){
+  const P=$('#syPair');if(P)P.onclick=pairModal;
+  const K=$('#syCon');if(K)K.onclick=async()=>{await connectCentral();rSet()};
+  const M=$('#syAdm');if(M)M.onclick=adminModal;
   const A=$('#syA');if(A)A.onclick=firstDeviceModal;
   const B=$('#syB');if(B)B.onclick=secondDeviceModal;
   const N=$('#syNow');if(N)N.onclick=()=>syncNow(true);
@@ -2069,6 +2094,126 @@ function secondDeviceModal(){
     const o=parseKode($('#kdIn',ov).value);if(!o){toast('Kode Sambung tidak valid');return}
     const b=$('#kdGo',ov);b.disabled=true;const ok=await doConnect(o.u,o.t);b.disabled=false;if(ok)ov.remove();
   };
+}
+/* ---- Kode Akses: layar aktivasi, kode 4 digit, panel pemilik ---- */
+function connectCentral(){return doConnect(CENTRAL,lic.code+'.'+devKey(),true)}
+function licLost(msg){
+  lic=null;licSave();cfg=null;cfgSave();clearTimeout(timer);
+  toast(msg||'Kode akses tidak berlaku');showLock();
+}
+function showLock(){
+  $('#login').classList.add('hide');$('#app').classList.add('hide');
+  const old=$('#lockOv');if(old)old.remove();
+  const ov=document.createElement('div');ov.id='lockOv';ov.className='lockov';
+  ov.innerHTML=`<div class="lockbox">
+    <h3 style="margin:0 0 4px;font-size:1.15rem">Aktivasi Aplikasi</h3>
+    <div class="desc">Masukkan Kode Akses dari pemilik aplikasi. Satu kode hanya untuk satu guru.</div>
+    <label class="l">Kode Akses</label>
+    <input class="f" id="lcCode" placeholder="XXXX-XXXX" autocapitalize="characters" autocomplete="off" style="text-align:center;letter-spacing:.12em;font-weight:800">
+    <button class="btn pri" id="lcGo">Aktifkan</button>
+    <div class="desc" style="text-align:center;margin:14px 0 6px">— atau sudah aktif di HP/laptop lain? —</div>
+    <input class="f" id="lcPin" inputmode="numeric" maxlength="4" placeholder="Kode 4 digit" autocomplete="off" style="text-align:center;letter-spacing:.4em;font-size:1.25rem;font-weight:800">
+    <button class="btn" id="lcJoin">Gabung dengan Kode 4 Digit</button>
+    <div id="lcErr" style="color:#dc2626;font-size:.8rem;font-weight:700;text-align:center;min-height:1.3em;margin-top:6px"></div>
+    <div class="row2" style="margin-top:8px"><button class="btn" id="lcAdm">Panel Pemilik</button><button class="btn" id="lcOut">Keluar</button></div></div>`;
+  document.body.appendChild(ov);
+  const err=m=>{$('#lcErr',ov).textContent=m||''};
+  const done=async r=>{
+    lic={code:r.code,label:r.label,max:r.max};licSave();ov.remove();
+    toast('Aplikasi aktif: '+r.label);showApp();await connectCentral();render();
+  };
+  const run=async(btn,fn)=>{err('');btn.disabled=true;try{await fn()}catch(e){err(e.message)}finally{btn.disabled=false}};
+  $('#lcGo',ov).onclick=e=>run(e.currentTarget,async()=>{
+    const c=$('#lcCode',ov).value.trim();if(c.replace(/[^A-Za-z0-9]/g,'').length<8)throw new Error('Isi Kode Akses 8 karakter');
+    await done(await rpc(CENTRAL,'activate',{code:c,dk:devKey(),ua:devLabel()}));
+  });
+  $('#lcJoin',ov).onclick=e=>run(e.currentTarget,async()=>{
+    const p=$('#lcPin',ov).value.trim();if(!/^\d{4}$/.test(p))throw new Error('Isi 4 digit angka');
+    await done(await rpc(CENTRAL,'join',{pin:p,dk:devKey(),ua:devLabel()}));
+  });
+  $('#lcAdm',ov).onclick=adminModal;
+  $('#lcOut',ov).onclick=()=>{try{localStorage.removeItem(SES)}catch(_){}ov.remove();showLogin()};
+}
+async function pairModal(){
+  if(!cfg||!cfg.central){toast('Aktifkan sinkronisasi dulu');return}
+  const ov=modal(`<h3>Hubungkan HP/Laptop Lain</h3>
+    <div class="desc">Di perangkat lain: buka aplikasi → login → ketik kode di bawah pada kolom “Gabung dengan Kode 4 Digit”. Berlaku 10 menit dan hanya sekali pakai.</div>
+    <div id="pnV" style="font-size:2.7rem;font-weight:900;letter-spacing:.35em;text-align:center;padding:14px 0 4px 14px;color:#1e3a8a">····</div>
+    <div id="pnT" class="desc" style="text-align:center">Membuat kode…</div>
+    <button class="btn" id="pnX" style="margin-top:12px">Tutup</button>`);
+  $('#pnX',ov).onclick=()=>ov.remove();
+  try{
+    const r=await api('pair');const end=Date.now()+r.ttl;$('#pnV',ov).textContent=r.pin;
+    const tick=()=>{if(!document.body.contains(ov))return;const s=Math.max(0,Math.round((end-Date.now())/1000));
+      $('#pnT',ov).textContent=s?`Berlaku ${Math.floor(s/60)}:${pad(s%60)} lagi`:'Kode kedaluwarsa — tutup lalu buat lagi';if(s)setTimeout(tick,1000)};tick();
+  }catch(e){$('#pnV',ov).textContent='!';$('#pnT',ov).textContent=e.message}
+}
+function centralCardHtml(){
+  const head=`<h3>${ico('share',22)} 4. Akun &amp; Sinkronisasi Perangkat</h3>`;
+  const on=cfg&&cfg.central;
+  return`<div class="card">${head}
+    <div class="desc">Akun aktif: <b style="color:var(--ink)">${esc((lic&&lic.label)||'-')}</b> • maks ${(lic&&lic.max)||2} perangkat. Data HP dan laptop otomatis sama.</div><hr class="sep">
+    ${on?`<div id="syncSt" style="font-size:.84rem;line-height:1.5">${syncStatusHtml()}</div>
+    <button class="btn pri" id="syNow">Sinkronkan Sekarang</button>
+    <button class="btn" id="syPair">Hubungkan HP/Laptop Lain (Kode 4 Digit)</button>`
+    :`<div class="desc">Sinkronisasi belum aktif di perangkat ini.</div><button class="btn pri" id="syCon" style="margin-top:0">Aktifkan Sinkronisasi</button>`}
+    <button class="btn" id="syAdm" style="font-size:.78rem">Panel Pemilik</button></div>`;
+}
+function adminModal(){
+  const ov=modal(`<h3>Panel Pemilik</h3><div id="adBody"></div>`);
+  const body=$('#adBody',ov);let key='',base=CENTRAL;
+  const loginView=()=>{
+    body.innerHTML=`<div class="desc">Khusus pemilik aplikasi. Masukkan Kunci Pemilik untuk membuat dan mengelola Kode Akses.</div>
+    ${window.AK_CENTRAL?'':`<label class="l">URL Server Pusat</label><input class="f" id="adUrl" value="${esc(CENTRAL)}" placeholder="https://script.google.com/macros/s/…/exec" autocapitalize="none">`}
+    <label class="l">Kunci Pemilik</label><div class="pw"><input class="f" id="adKey" type="password" autocomplete="off"><button type="button" data-eye="adKey">${ico('eye',24)}</button></div>
+    <div id="adErr" style="color:#dc2626;font-size:.8rem;font-weight:700;min-height:1.3em;margin-top:6px"></div>
+    <div class="row2"><button class="btn" id="adX">Tutup</button><button class="btn pri" id="adGo">Masuk</button></div>`;
+    $('#adX',ov).onclick=()=>ov.remove();
+    $('#adGo',ov).onclick=async e=>{
+      const b=e.currentTarget;b.disabled=true;$('#adErr',ov).textContent='';
+      try{
+        key=$('#adKey',ov).value;const u=$('#adUrl',ov);if(u)base=u.value.trim();
+        if(!base)throw new Error('Isi URL Server Pusat');
+        await listView();
+        if(u&&base!==CENTRAL){try{localStorage.setItem(CEN_OV,base)}catch(_){}toast('URL server tersimpan. Muat ulang aplikasi agar berlaku.')}
+      }catch(er){$('#adErr',ov).textContent=er.message}finally{b.disabled=false}
+    };
+  };
+  const tgl=t=>t?new Date(t).toLocaleString('id-ID',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'belum';
+  const listView=async(hl)=>{
+    const r=await rpc(base,'adminList',{adminKey:key});
+    body.innerHTML=`<div style="display:grid;gap:6px;margin-bottom:12px">
+      <input class="f" id="adNm" placeholder="Nama guru (mis. Ibu Siti)" style="margin:0">
+      <div class="row2"><select class="f" id="adMx" style="margin:0">${[1,2,3,4,5].map(n=>`<option value="${n}"${n===2?' selected':''}>Maks ${n} perangkat</option>`).join('')}</select><button class="btn pri" id="adNew" style="margin:0">Buat Kode Akses</button></div></div>
+      <div style="max-height:46vh;overflow:auto">${r.rows.length?r.rows.map(x=>`<div class="pr" style="display:block;border:1px solid var(--line,#e2e8f0);border-radius:12px;padding:10px;margin-bottom:8px${x.code===hl?';background:#ecfdf5':''}">
+        <div style="display:flex;justify-content:space-between;gap:6px"><b>${esc(x.label)}</b><span class="pill ${x.revoked?'r':x.devices.length?'g':'y'}">${x.revoked?'Dicabut':x.devices.length?'Aktif':'Belum dipakai'}</span></div>
+        <div style="font-family:monospace;font-size:1.05rem;font-weight:800;letter-spacing:.08em;margin:4px 0">${fmtCode(x.code)}</div>
+        <div style="color:var(--mut);font-size:.74rem">Perangkat ${x.devices.length}/${x.max}${x.devices.map(d=>' • '+esc(d.ua||'?')).join('')} • terakhir sinkron: ${tgl(x.last)}</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+          <button class="btn" data-a="cp" data-c="${x.code}" style="margin:0;width:auto;padding:6px 10px;font-size:.72rem">Salin</button>
+          <button class="btn" data-a="rs" data-c="${x.code}" style="margin:0;width:auto;padding:6px 10px;font-size:.72rem">Reset Perangkat</button>
+          <button class="btn" data-a="rv" data-c="${x.code}" data-v="${x.revoked?0:1}" style="margin:0;width:auto;padding:6px 10px;font-size:.72rem">${x.revoked?'Aktifkan':'Cabut'}</button>
+          <button class="btn red" data-a="dl" data-c="${x.code}" style="margin:0;width:auto;padding:6px 10px;font-size:.72rem">Hapus</button></div></div>`).join(''):'<div class="desc">Belum ada Kode Akses.</div>'}</div>
+      <button class="btn" id="adX" style="margin-top:8px">Tutup</button>`;
+    $('#adX',ov).onclick=()=>ov.remove();
+    $('#adNew',ov).onclick=async e=>{
+      const nm=$('#adNm',ov).value.trim();if(!nm){toast('Isi nama guru');return}
+      e.currentTarget.disabled=true;
+      try{const c=await rpc(base,'adminCreate',{adminKey:key,label:nm,max:+$('#adMx',ov).value});
+        copyText(fmtCode(c.code));await listView(c.code)}catch(er){toast(er.message);e.currentTarget.disabled=false}
+    };
+    $$('[data-a]',ov).forEach(b=>b.onclick=async()=>{
+      const a=b.dataset.a,c=b.dataset.c;
+      try{
+        if(a==='cp'){copyText(fmtCode(c));return}
+        if(a==='rs'){if(!confirm('Reset daftar perangkat? Kode bisa diaktifkan lagi di perangkat baru, perangkat lama tidak bisa sinkron.'))return;await rpc(base,'adminReset',{adminKey:key,code:c})}
+        if(a==='rv')await rpc(base,'adminRevoke',{adminKey:key,code:c,revoked:b.dataset.v==='1'});
+        if(a==='dl'){if(!confirm('Hapus kode ini? Guru tidak bisa sinkron lagi.'))return;await rpc(base,'adminDelete',{adminKey:key,code:c})}
+        await listView();
+      }catch(er){toast(er.message)}
+    });
+  };
+  loginView();
 }
 function startSync(){
   if(!cfg){setSync('off');return}
